@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PV SMART PREP — 1st to 12th Samacheer Hub</title>
+  <style>
+    :root {
+      --bg: #05060a;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-hover: rgba(255, 255, 255, 0.12);
+      --border-top: rgba(255, 255, 255, 0.30);
+      --border: rgba(255, 255, 255, 0.13);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent-1: #f5c542;
+      --accent-2: #38bdf8;
+      --accent-3: #8b5cf6;
+      --op-red: #eb0028;
+      --ok: #22c55e;
+      --bad: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+      display: flex; flex-direction: column; overflow-x: hidden; position: relative;
+      padding-bottom: 6rem;
+    }
+
+    .ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4;
+      animation: float 14s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 26.875rem; height: 26.875rem; top: -6.875rem; left: -5.625rem; background: radial-gradient(circle, var(--accent-2), transparent 70%); }
+    .orb-2 { width: 29.375rem; height: 29.375rem; top: 7.5rem; right: -7.5rem; background: radial-gradient(circle, var(--accent-3), transparent 70%); animation-delay: -5s; }
+    .orb-3 { width: 25rem; height: 25rem; bottom: -7.5rem; left: 30%; background: radial-gradient(circle, var(--accent-1), transparent 70%); opacity: 0.28; animation-delay: -9s; }
+    @keyframes float { from { transform: translate(0, 0) scale(1); } to { transform: translate(26px, 20px) scale(1.06); } }
+
+    .wrap { width: min(1140px, 92vw); margin: 0 auto; position: relative; z-index: 1; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      background: rgba(8, 10, 18, 0.80); border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 0; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 0.6875rem; }
+    .logo-frame {
+      width: 3rem; height: 3rem; border-radius: 50%; position: relative;
+      display: grid; place-items: center; overflow: hidden;
+      border: 1.5px solid var(--accent-1);
+      background: radial-gradient(circle at 30% 25%, rgba(245,197,66,0.28), rgba(7,9,15,0.96));
+      box-shadow: 0 0 22px rgba(245, 197, 66, 0.28);
+    }
+    .logo-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; }
+    .logo-fallback { z-index: 1; display: flex; flex-direction: column; align-items: center; line-height: 1; color: var(--accent-1); font-weight: 900; }
+    .logo-fallback .h-let { font-size: 1.375rem; }
+    .logo-fallback .h-sub { font-size: 0.4062rem; letter-spacing: 0.4px; margin-top: 1px; }
+    .brand-name { font-size: 1.125rem; font-weight: 800; }
+    .brand-name span { background: linear-gradient(90deg, var(--accent-1), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .nav-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .medium-switch {
+      display: inline-flex; padding: 0.1875rem; border-radius: 999px;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+    }
+    .med-btn {
+      cursor: pointer; border: 0; background: transparent; color: var(--muted);
+      padding: 0.375rem 0.8125rem; border-radius: 999px; font-size: 0.7812rem; font-weight: 700; transition: all 0.2s ease;
+    }
+    .med-btn.active { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #05060a; }
+
+    .glass-btn {
+      cursor: pointer; border-radius: 999px; padding: 0.5rem 0.875rem;
+      border: 1px solid var(--border); border-top-color: var(--border-top);
+      background: var(--glass); color: var(--text); font-size: 0.7812rem; font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .glass-btn:hover { background: var(--glass-hover); transform: translateY(-1px); }
+    .glass-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .primary-btn {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #05060a; border: 0; font-weight: 800;
+    }
+
+    .side-toast {
+      position: fixed; z-index: 9940;
+      right: max(1rem, env(safe-area-inset-right, 0px));
+      top: calc(0.75rem + env(safe-area-inset-top, 0px));
+      overflow: hidden;
+      width: min(20rem, calc(100vw - 2rem));
+      display: flex; gap: 0.625rem; align-items: flex-start;
+      padding: 0.875rem 1rem; border-radius: 1rem;
+      background: rgba(12, 16, 30, 0.96); border: 1px solid var(--accent-1);
+      box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.65);
+      opacity: 0; visibility: hidden; transform: translateX(1rem); pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s linear 0.35s;
+    }
+    .side-toast.show {
+      opacity: 1; visibility: visible; transform: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .side-toast.show #mediumToastClose { pointer-events: auto; }
+    .toast-timer { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--accent-1); transform-origin: left; }
+    .side-toast.show .toast-timer { animation: toastCountdown 10s linear forwards; }
+    @keyframes toastCountdown { to { transform: scaleX(0); } }
+
+    main { flex: 1; padding: 1.75rem 0 3rem; }
+
+    .about-banner {
+      background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.025));
+      border: 1px solid var(--border); border-top-color: var(--border-top);
+      backdrop-filter: blur(24px); border-radius: 1.375rem; padding: 1.375rem; margin-bottom: 1.375rem;
+    }
+    .about-banner h1 { font-size: clamp(1.375rem, 3.6vw, 2.0625rem); font-weight: 800; letter-spacing: -0.02em; }
+    .about-banner p { color: #cbd5e1; margin-top: 0.5rem; font-size: 0.9062rem; line-height: 1.7; }
+    .feature-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+    .f-pill { font-size: 0.75rem; font-weight: 600; padding: 0.3125rem 0.75rem; border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid var(--border); }
+
+    .scoreboard-panel {
+      display: none;
+      margin-bottom: 1.375rem;
+      background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(139,92,246,0.08));
+      border: 1px solid var(--accent-2);
+      border-top-color: var(--border-top);
+      backdrop-filter: blur(24px);
+      border-radius: 1.375rem;
+      padding: 1.25rem 1.375rem;
+    }
+    .scoreboard-panel.open { display: block; }
+    .score-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.375rem, 1fr)); gap: 0.625rem; margin: 0.75rem 0; }
+    .score-box { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 0.875rem; padding: 0.75rem; text-align: center; }
+    .score-box strong { display: block; font-size: 1.25rem; color: var(--accent-1); }
+    .score-table { width: 100%; border-collapse: collapse; font-size: 0.8438rem; margin-top: 0.5rem; }
+    .score-table th, .score-table td { padding: 0.5rem 0.625rem; text-align: left; border-bottom: 1px solid var(--border); }
+    .score-table th { color: var(--muted); }
+
+    .search-shell {
+      padding: 2px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55); overflow: hidden;
+    }
+    .search-box {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.375rem 0.5rem 0.375rem 1rem; border-radius: 999px;
+      background: rgba(10, 13, 22, 0.90); backdrop-filter: blur(28px); min-width: 0;
+    }
+    .search-icon { color: var(--accent-1); font-size: 1rem; flex: 0 0 auto; }
+    .search-box input {
+      flex: 1 1 auto; min-width: 0; width: 100%;
+      background: transparent; border: 0; outline: 0; color: var(--text); font-size: 0.9375rem; padding: 0.375rem 2px;
+    }
+    .mic-btn {
+      cursor: pointer; width: 2.5rem; height: 2.5rem; border-radius: 50%; flex: 0 0 auto;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: linear-gradient(135deg, var(--accent-2), var(--accent-3));
+      color: #fff; font-size: 1rem; display: grid; place-items: center;
+      transition: all 0.2s ease;
+    }
+    .mic-btn.listening { background: var(--op-red); box-shadow: 0 0 22px rgba(235, 0, 40, 0.75); }
+    .status-note { margin-top: 0.5rem; font-size: 0.7812rem; color: var(--accent-1); min-height: 1.125rem; }
+
+    .classes { display: flex; gap: 0.5625rem; overflow-x: auto; padding: 0.875rem 2px 0.5rem; scrollbar-width: none; }
+    .classes::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; cursor: pointer; padding: 0.5625rem 1rem; border-radius: 999px;
+      background: var(--glass); border: 1px solid var(--border); border-top-color: var(--border-top);
+      color: #cbd5e1; font-size: 0.8125rem; font-weight: 600; transition: all 0.2s ease;
+    }
+    .chip.active { background: linear-gradient(135deg, var(--accent-1), #ffffff); color: #05060a; font-weight: 800; }
+
+    .section-head {
+      margin: 1.375rem 0 0.75rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.625rem; flex-wrap: wrap;
+      scroll-margin-top: 5.25rem;
+    }
+    .section-head h2 { font-size: 1.125rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+    .accent-bar { width: 0.25rem; height: 1.125rem; border-radius: 0.25rem; background: linear-gradient(180deg, var(--accent-1), var(--accent-2)); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14.375rem, 1fr)); gap: 0.875rem; }
+    .card {
+      background: linear-gradient(155deg, rgba(255,255,255,0.09), rgba(255,255,255,0.025));
+      border: 1px solid var(--border); border-top-color: var(--border-top);
+      backdrop-filter: blur(22px); border-radius: 1.25rem; padding: 1.125rem; cursor: pointer; transition: all 0.22s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--accent-2); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.625rem; }
+    .sub-badge { font-size: 0.6875rem; font-weight: 700; padding: 0.25rem 0.5625rem; border-radius: 0.5rem; background: rgba(255,255,255,0.1); color: var(--accent-1); }
+    .card strong { font-size: 1rem; display: block; }
+    .card small { color: var(--muted); display: block; margin-top: 0.375rem; font-size: 0.7812rem; }
+
+    .drawer {
+      margin-top: 1.5rem; display: none;
+      background: rgba(12, 16, 28, 0.94); border: 1px solid var(--accent-2);
+      backdrop-filter: blur(28px); border-radius: 1.5rem; padding: 1.375rem;
+    }
+    .drawer.open { display: block; }
+    .types { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: 0.6875rem; margin-top: 0.875rem; }
+    .action-btn {
+      cursor: pointer; padding: 0.8125rem 0.9375rem; border-radius: 0.9375rem;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text);
+      font-size: 0.8438rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; text-decoration: none;
+    }
+    .action-btn:hover, .action-btn.active { background: rgba(255,255,255,0.14); border-color: var(--accent-1); }
+
+    .term-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+    .term-btn {
+      cursor: pointer; padding: 0.5625rem 0.9375rem; border-radius: 999px;
+      background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+      color: var(--text); font-size: 0.8125rem; font-weight: 700; transition: 0.2s ease;
+    }
+    .term-btn.active {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #05060a; border-color: transparent;
+    }
+
+    .lesson-panel {
+      display: none; margin-top: 1.125rem; padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .lesson-panel.open { display: block; }
+    .lesson-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(15.3125rem, 1fr));
+      gap: 0.625rem; margin-top: 0.75rem; max-height: 22.5rem; overflow-y: auto; padding-right: 0.25rem;
+    }
+    .lesson-btn {
+      width: 100%; text-align: left; cursor: pointer; padding: 0.75rem 0.875rem;
+      border-radius: 0.875rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      color: var(--text); transition: 0.2s ease; display: flex; flex-direction: column; gap: 0.25rem;
+    }
+    .lesson-btn.ready { border-color: rgba(74, 222, 128, 0.55); background: rgba(34, 197, 94, 0.10); }
+    .lesson-btn.ready:hover { background: rgba(34, 197, 94, 0.20); transform: translateY(-2px); }
+    .lesson-btn.soon { opacity: 0.65; }
+    .lesson-grid.vol-mode { max-height: none; overflow: visible; }
+    .vol-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .vol-chip { padding: 0.5rem 1rem; font-size: 0.875rem; border-radius: 999px; }
+    .vol-row .vol-chip { flex: 1 1 9rem; max-width: 13rem; min-height: 3.5rem; border-radius: 0.75rem; flex-direction: column; justify-content: center; gap: 0.125rem; }
+    .vol-back { grid-column: 1 / -1; justify-self: start; }
+    #lessonPanel { scroll-margin-top: 5.5rem; }
+    .lesson-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.6875rem; font-weight: 700; }
+
+    .bottom-line {
+      margin-top: 2.375rem; padding: 1rem 1.125rem; border-radius: 1.125rem;
+      background: var(--glass); border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+    }
+    .line-link {
+      font-size: 0.7812rem; padding: 0.3125rem 0.6875rem; border-radius: 999px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #e2e8f0; cursor: pointer;
+    }
+    .line-link.active { background: var(--accent-1); color: #05060a; font-weight: 800; }
+
+    .pv-bot-fab {
+      position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 9950;
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.75rem 1.125rem; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--accent-1);
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff; font-weight: 800; font-size: 0.8438rem;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+    .pv-bot-window {
+      position: fixed; right: 1.25rem; bottom: 5.125rem; z-index: 9960;
+      width: min(23.75rem, calc(100vw - 2rem)); max-height: 76vh;
+      display: none; flex-direction: column; overflow: hidden;
+      border-radius: 1.375rem; border: 1px solid var(--accent-2);
+      background: rgba(9, 13, 24, 0.98); backdrop-filter: blur(24px);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.78);
+    }
+    .pv-bot-window.open { display: flex; }
+    .bot-hdr {
+      padding: 0.75rem 0.9375rem; display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(135deg, rgba(245,197,66,0.18), rgba(56,189,248,0.18));
+      border-bottom: 1px solid var(--border);
+    }
+    .bot-upload-strip {
+      padding: 0.5rem 0.75rem; background: rgba(255,255,255,0.04);
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 0.375rem; align-items: center; font-size: 0.7188rem;
+    }
+    .bot-msgs {
+      flex: 1; padding: 0.75rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5625rem;
+      max-height: 20.625rem;
+    }
+    .bot-msg {
+      padding: 0.625rem 0.75rem; border-radius: 0.875rem; font-size: 0.8125rem; line-height: 1.5; max-width: 92%;
+    }
+    .bot-msg.bot { background: rgba(255,255,255,0.08); border: 1px solid var(--border); align-self: flex-start; }
+    .bot-msg.user { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #05060a; font-weight: 600; align-self: flex-end; }
+    .bot-quiz-card {
+      margin-top: 0.5rem; padding: 0.625rem; border-radius: 0.75rem;
+      background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(74, 222, 128, 0.5);
+    }
+    .bot-input-row {
+      padding: 0.625rem; border-top: 1px solid var(--border); display: flex; gap: 0.375rem;
+    }
+    .bot-input-row input {
+      flex: 1; padding: 0.5625rem 0.75rem; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: #fff; outline: none; font-size: 0.8125rem;
+    }
+
+    .tour-layer { position: fixed; inset: 0; z-index: 9990; display: none; background: transparent; pointer-events: none; }
+    .tour-layer.active { display: block; }
+    .tour-spotlight {
+      position: fixed; z-index: 9991; border-radius: 1.125rem;
+      border: 2px solid var(--accent-1);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.66), 0 0 28px rgba(245, 197, 66, 0.55);
+      pointer-events: none; transition: left 0.22s ease, top 0.22s ease, width 0.22s ease, height 0.22s ease;
+    }
+    .tour-tooltip {
+      position: fixed; z-index: 9992; width: min(22.5rem, calc(100vw - 1.5rem));
+      max-height: calc(100vh - 8.75rem); overflow-y: auto; pointer-events: auto;
+      background: rgba(13, 17, 29, 0.98); border: 1px solid var(--accent-1);
+      border-radius: 1.125rem; padding: 1rem; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.82);
+    }
+    .tour-arrow {
+      position: absolute; width: 0.875rem; height: 0.875rem; background: rgba(13, 17, 29, 0.98);
+      border-left: 1px solid var(--accent-1); border-top: 1px solid var(--accent-1); transform: rotate(45deg);
+    }
+    .tour-arrow.top { top: -0.5rem; left: 1.75rem; }
+    .tour-arrow.bottom { bottom: -0.5rem; left: 1.75rem; transform: rotate(225deg); }
+    .tour-meta { font-size: 0.7188rem; color: var(--accent-1); font-weight: 800; letter-spacing: 0.4px; }
+    .tour-msg { margin-top: 0.375rem; font-size: 0.875rem; line-height: 1.55; color: #f8fafc; }
+    .tour-actions { margin-top: 0.875rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 9999; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(12px); padding: 0.875rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(51.25rem, 100%); max-height: 92vh; overflow-y: auto;
+      background: radial-gradient(circle at 15% 15%, #0f2966, #050816 74%);
+      border: 1px solid rgba(255,255,255,0.24); border-radius: 1.5rem; padding: 1.375rem;
+      box-shadow: 0 24px 65px rgba(0,0,0,0.65);
+    }
+    .star-row { display: flex; gap: 0.5rem; margin: 0.625rem 0; }
+    .star-btn {
+      cursor: pointer; font-size: 1.75rem; background: transparent; border: 0;
+      color: #64748b; transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .star-btn.lit { color: #f5c542; transform: scale(1.1); }
+    .modal-textarea, .modal-input {
+      width: 100%; padding: 0.6875rem 0.8125rem; border-radius: 0.875rem;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.07);
+      color: #fff; font-size: 0.8438rem; outline: none; margin-top: 0.5rem;
+    }
+    .upload-box {
+      margin-top: 0.875rem; padding: 0.875rem; border-radius: 1rem;
+      border: 1px dashed var(--accent-2); background: rgba(56, 189, 248, 0.08);
+    }
+
+    .q-bot {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.9375rem; border-radius: 1rem;
+      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.18); margin: 0.75rem 0 1rem;
+    }
+    .q-bot.happy { background: rgba(34,197,94,0.2); border-color: #4ade80; }
+    .q-bot.sad { background: rgba(234,88,12,0.2); border-color: #fb923c; }
+    .q-avatar { width: 3rem; height: 3rem; border-radius: 0.875rem; display: grid; place-items: center; font-size: 1.75rem; background: rgba(255,255,255,0.12); flex-shrink: 0; }
+    .q-opt {
+      width: 100%; text-align: left; cursor: pointer; padding: 0.8125rem 0.9375rem; margin-top: 0.5625rem;
+      border-radius: 0.875rem; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.07); color: #fff; font-size: 0.9062rem;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--accent-2); background: rgba(255,255,255,0.14); }
+    .q-opt.correct { border-color: #4ade80; background: rgba(34,197,94,0.24); font-weight: 700; }
+    .q-opt.wrong { border-color: #f87171; background: rgba(239,68,68,0.24); }
+    .q-fb-row {
+      margin-top: 0.875rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .q-fb {
+      flex: 1 1 auto; min-width: 0; padding: 0.8125rem 0.9375rem; border-radius: 0.875rem;
+      border-left: 4px solid var(--accent-2); background: rgba(255,255,255,0.08); line-height: 1.55; font-size: 0.875rem;
+    }
+    .q-fb.ok { background: rgba(34,197,94,0.2); border-left-color: #4ade80; }
+    .q-fb.bad { background: rgba(239,68,68,0.2); border-left-color: #f87171; }
+    .q-next-inline { flex: 0 0 auto; padding: 0.75rem 1.25rem; font-size: 0.875rem; border-radius: 0.875rem; white-space: nowrap; }
+    @media (max-width: 600px) {
+      .q-fb-row { flex-direction: column; align-items: stretch; }
+      .q-next-inline { width: 100%; }
+    }
+    .q-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.375rem, 1fr)); gap: 0.625rem; margin: 0.875rem 0; }
+    .q-stat { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 0.875rem; padding: 0.875rem; text-align: center; }
+    .q-stat strong { display: block; font-size: 1.5rem; }
+    .q-actions { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 0.875rem; }
+
+    #confettiCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10000; }
+
+    footer { position: relative; z-index: 1; border-top: 1px solid var(--border); background: rgba(5, 6, 10, 0.88); padding: 1.5rem 0; color: var(--muted); font-size: 0.8125rem; }
+    .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.75rem, 1fr)); gap: 1rem; }
+    footer a { color: var(--accent-1); text-decoration: none; }
+
+    html { font-size: clamp(1rem, 0.5vw + 0.55rem, 1.875rem); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body { font-size: 1rem; }
+    button, input, textarea { font-family: inherit; }
+    img { max-width: 100%; }
+    .wrap { width: min(92%, clamp(71.25rem, 62vw, 100rem)); }
+    .logo-frame { width: clamp(2.5rem, 2.2rem + 1vw, 3.25rem); height: clamp(2.5rem, 2.2rem + 1vw, 3.25rem); flex-shrink: 0; }
+    .about-banner { padding: clamp(1rem, 2vw, 1.75rem); }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.375rem), 1fr)); }
+    .lesson-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.3rem), 1fr)); max-height: min(22.5rem, 60vh); }
+    .types { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
+    .pv-bot-window { max-height: min(76vh, calc(100vh - 6.5rem)); }
+    .bot-msgs { min-height: 0; }
+
+    @media (pointer: coarse) {
+      .glass-btn, .med-btn, .chip, .term-btn, .line-link, .q-opt, .action-btn { min-height: 2.75rem; }
+      .mic-btn { width: 2.75rem; height: 2.75rem; }
+    }
+    @media (max-width: 600px) {
+      .nav { padding: 0.5rem 0; gap: 0.5rem; }
+      .nav-actions { width: 100%; justify-content: space-between; gap: 0.375rem; }
+      .medium-switch { width: 100%; }
+      .medium-switch .med-btn { flex: 1; }
+      .nav-actions > .glass-btn { flex: 1; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 0.625rem; }
+      .card { padding: 0.875rem; }
+      .modal-backdrop { padding: 0.5rem; }
+      .modal { padding: 1rem; border-radius: 1.125rem; max-height: 94vh; }
+      .pv-bot-window { right: 0.75rem; width: calc(100vw - 1.5rem); }
+      .search-box input, .modal-input, .modal-textarea, .bot-input-row input { font-size: 1rem; }
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      header { position: static; }
+      .pv-bot-window { bottom: 4rem; max-height: calc(100vh - 4.5rem); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .orb { animation: none; }
+      .side-toast { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+  </div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <div class="logo-frame">
+          <img src="./logo.png" alt="EDITOR PV YouTube Channel Logo" onerror="this.remove();" />
+          <div class="logo-fallback"><span class="h-let">P</span><span class="h-sub">PV</span></div>
+        </div>
+        <div class="brand-name">PV <span>SMARTPREP</span></div>
+      </div>
+
+      <div class="nav-actions">
+        <div id="mediumSwitch" class="medium-switch" role="group" aria-label="Medium Switcher">
+          <button type="button" class="med-btn active" data-medium="en">English Medium</button>
+          <button type="button" class="med-btn" data-medium="ta">தமிழ் மீடியம்</button>
+        </div>
+        <button type="button" class="glass-btn" data-action="open-tour">How to Use</button>
+        <button type="button" class="glass-btn primary-btn" data-action="open-upload">📤 Upload File</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mediumSideToast" class="side-toast" role="status" aria-live="polite">
+    <div style="font-size: 1.25rem;">ℹ️</div>
+    <div style="flex:1;">
+      <strong style="color:var(--accent-1);font-size: 0.8125rem;display:block;">Medium Locked</strong>
+      <div id="mediumToastText" style="font-size: 0.7812rem;color:#e2e8f0;margin-top: 0.1875rem;line-height:1.45;">
+        அடுத்து பேஜை Refresh செய்தால் மட்டுமே மீண்டும் Medium மாற்ற முடியும்.
+      </div>
+    </div>
+    <button type="button" class="glass-btn" style="padding: 0.1875rem 0.5rem;font-size: 0.6875rem;" id="mediumToastClose" aria-label="Close notice">×</button>
+    <div class="toast-timer" aria-hidden="true"></div>
+  </div>
+
+  <main class="wrap">
+    <section class="about-banner">
+      <h1 id="heroTitle">1st Standard to 12th Standard — Samacheer Kalvi One-Words &amp; Quiz Hub</h1>
+      <p id="heroDesc">
+        Complete Tamil Nadu State Board (Samacheer Kalvi) hub from 1st Standard to 12th Standard, including all 11th and 12th groups.
+        Practice Book-Back One-Words quizzes, add Book Inside One-Words quizzes chapter by chapter as you go, and access 1-Word Question Papers.
+      </p>
+      <div class="feature-row">
+        <span class="f-pill" id="pill1">1st–12th All Groups</span>
+        <span class="f-pill" id="pill2">Book-Back One-Words</span>
+        <span class="f-pill" id="pill3">Book Inside One-Words</span>
+        <span class="f-pill" id="pill4">1-Word Question Papers</span>
+        <span class="f-pill" id="pill5">Voice Search</span>
+      </div>
+    </section>
+
+    <section id="frontScoreboard" class="scoreboard-panel" aria-live="polite">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap: 0.625rem;flex-wrap:wrap;">
+        <h2 id="boardTitle" style="font-size: 1.125rem;">Completed Quiz Scoreboard</h2>
+        <button type="button" class="glass-btn" data-action="clear-board" id="clearBoardBtn">Clear</button>
+      </div>
+      <div id="boardSummary" class="score-summary"></div>
+      <div style="overflow-x:auto;">
+        <table class="score-table">
+          <thead>
+            <tr>
+              <th id="thLesson">Lesson</th>
+              <th id="thMed">Medium</th>
+              <th id="thScore">Score</th>
+              <th id="thAcc">Accuracy</th>
+            </tr>
+          </thead>
+          <tbody id="boardRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="searchTourTarget" class="search-shell">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" placeholder="Search subject, chapter, one-word..." autocomplete="off" />
+        <button id="micBtn" class="mic-btn" type="button" aria-label="Voice search">🎤</button>
+      </div>
+    </div>
+    <div id="statusNote" class="status-note"></div>
+
+    <div id="classStrip" class="classes"></div>
+
+    <div id="subjectsSection" class="section-head">
+      <h2><span class="accent-bar"></span><span id="gridTitle">12th Standard Subjects</span></h2>
+      <span id="countText" style="color:var(--accent-1);font-size: 0.8125rem;font-weight:700;"></span>
+    </div>
+    <div id="subjectGrid" class="grid"></div>
+
+    <section id="drawer" class="drawer" aria-live="polite">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap: 0.75rem;">
+        <div>
+          <div id="drawerTitle" style="font-size: 1.1875rem;font-weight:800;"></div>
+          <div id="drawerSub" style="color:var(--muted);font-size: 0.8125rem;margin-top: 0.1875rem;"></div>
+        </div>
+        <button type="button" class="glass-btn" data-action="close-drawer">✕</button>
+      </div>
+      <div id="bioPicker" class="types" style="display:none;"></div>
+
+      <div id="quizTypes" class="types">
+        <button type="button" class="action-btn" data-quiz="bookBack"><span id="lblBookBack">Book-Back 1-Words Quiz</span><span>→</span></button>
+        <button type="button" class="action-btn" data-quiz="inside"><span id="lblInside">Book Inside 1-Words Quiz</span><span>→</span></button>
+        <a id="linkPapers" class="action-btn" href="#papers"><span id="lblPapers">1-Word Question Papers</span><span>→</span></a>
+        <a id="linkBook" class="action-btn" href="#book"><span id="lblBook">Book / Notes Link</span><span>→</span></a>
+      </div>
+
+      <div id="termBar" class="term-bar" style="display:none;"></div>
+
+      <div id="lessonPanel" class="lesson-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap: 0.625rem;flex-wrap:wrap;">
+          <strong id="lessonPanelHeading" style="font-size: 0.9688rem;color:var(--accent-1);">Select Chapter / Lesson</strong>
+          <span id="lessonPanelHint" style="font-size: 0.75rem;color:var(--muted);"></span>
+        </div>
+        <div id="lessonGrid" class="lesson-grid"></div>
+      </div>
+    </section>
+
+    <nav class="bottom-line" aria-label="Classes 1st to 12th">
+      <strong id="lblClassesLine" style="color:var(--accent-1);font-size: 0.8125rem;">Classes (1st–12th):</strong>
+      <span id="bottomClassLine" style="display:flex;flex-wrap:wrap;gap: 0.375rem;"></span>
+    </nav>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <div>
+        <strong style="color:#fff;display:block;margin-bottom: 0.375rem;">Contact Us</strong>
+        <div>Owner: PV (EDITOR PV YouTube Channel)</div>
+        <div>Email: <a href="mailto:pramodvinay2010@gmail.com">pramodvinay2010@gmail.com</a></div>
+        <div>YouTube: <a href="https://youtube.com/@editorpv2k" target="_blank" rel="noopener">EDITOR PV YouTube Channel</a></div>
+      </div>
+      <div>
+        <strong style="color:#fff;display:block;margin-bottom: 0.375rem;" id="footAboutTitle">About Portal</strong>
+        <div id="footAboutLine1">Samacheer Kalvi • 1st Standard to 12th Standard (All Groups)</div>
+        <div id="footAboutLine2">Book-Back One-Words • Book Inside One-Words • Question Papers</div>
+      </div>
+    </div>
+  </footer>
+
+  <button type="button" id="pvBotToggle" class="pv-bot-fab" aria-label="Open PV Bot">
+    <span>🤖</span><span>PV Bot</span>
+  </button>
+
+  <section id="pvBotWindow" class="pv-bot-window" aria-label="PV Bot Assistant">
+    <div class="bot-hdr">
+      <div>
+        <strong style="color:var(--accent-1);font-size: 0.875rem;">PV Bot</strong>
+        <div style="font-size: 0.6875rem;color:var(--muted);">Quiz Finder &amp; Mail Upload (pramodvinay2010@gmail.com)</div>
+      </div>
+      <button type="button" id="botMuteBtn" class="glass-btn" style="margin-left:auto;margin-right:6px;padding: 0.25rem 0.5625rem;">🔊</button>
+      <button type="button" id="pvBotClose" class="glass-btn" style="padding: 0.25rem 0.5625rem;">✕</button>
+    </div>
+
+    <div class="bot-upload-strip">
+      <label class="glass-btn" style="padding: 0.3125rem 0.625rem;font-size: 0.7188rem;cursor:pointer;">
+        📎 Choose File (JPG/PNG/PDF)
+        <input id="botFileInput" type="file" accept="image/*,.png,.jpg,.jpeg,.pdf" multiple style="display:none;" />
+      </label>
+      <button type="button" id="botFileSendBtn" class="glass-btn primary-btn" style="padding: 0.3125rem 0.625rem;font-size: 0.7188rem;">Upload</button>
+      <span id="botFileLabel" style="color:#4ade80;width: 100%;display:none;"></span>
+    </div>
+
+    <div id="botMessages" class="bot-msgs"></div>
+
+    <div class="bot-input-row">
+      <input id="botTextInput" type="text" placeholder="Ex: 12th / Multimedia..." />
+      <button type="button" id="botMicBtn" class="glass-btn" aria-label="Speak" title="Speak" style="padding: 0.5rem 0.625rem;">🎤</button>
+      <button type="button" id="botSendBtn" class="glass-btn primary-btn" style="padding: 0.5rem 0.8125rem;">Ask</button>
+    </div>
+  </section>
+
+  <div id="uploadModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width: 32.5rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="color:var(--accent-1);font-size: 1.125rem;">📤 Upload Question Paper / Photo</h3>
+        <button type="button" class="glass-btn" data-action="close-upload">✕</button>
+      </div>
+      <p style="color:#cbd5e1;font-size: 0.8438rem;margin-top: 0.5rem;line-height:1.55;">
+        Teachers &amp; students can select JPG, PNG, or PDF files to send directly to <strong>pramodvinay2010@gmail.com</strong>.
+      </p>
+      <input id="dashSenderName" class="modal-input" type="text" placeholder="Your Name / Class (Optional)" />
+      <div class="upload-box">
+        <input id="dashFileInput" type="file" accept="image/*,.png,.jpg,.jpeg,.pdf" multiple style="width: 100%;color:#fff;font-size: 0.8125rem;" />
+      </div>
+      <div id="dashFileStatus" style="margin-top: 0.625rem;font-size: 0.8125rem;"></div>
+      <div style="margin-top: 0.875rem;display:flex;justify-content:flex-end;gap: 0.5rem;">
+        <button type="button" class="glass-btn" data-action="close-upload">Cancel</button>
+        <button type="button" id="dashSendFileBtn" class="glass-btn primary-btn">Upload</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="exitReviewModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width: 35rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="exitReviewTitle" style="color:var(--accent-1);font-size: 1.1875rem;">🙏 Thank you for visiting our Web Page!</h3>
+        <button type="button" class="glass-btn" data-action="close-exit-review">✕</button>
+      </div>
+      <p id="exitReviewDesc" style="color:#e2e8f0;font-size: 0.8438rem;margin-top: 0.375rem;line-height:1.55;">
+        உங்களுக்கு பிடித்திருந்தால் 5-Star Rating மற்றும் Review கொடுங்கள் (typing optional). உங்கள் Review உடனே <strong>pramodvinay2010@gmail.com</strong>-க்கு அனுப்பப்படும்.
+      </p>
+
+      <div class="star-row" id="reviewStars" aria-label="5 Star Rating">
+        <button type="button" class="star-btn" data-star="1">★</button>
+        <button type="button" class="star-btn" data-star="2">★</button>
+        <button type="button" class="star-btn" data-star="3">★</button>
+        <button type="button" class="star-btn" data-star="4">★</button>
+        <button type="button" class="star-btn" data-star="5">★</button>
+      </div>
+      <div id="starLabel" style="font-size: 0.7812rem;color:var(--accent-1);">Select 1 to 5 stars</div>
+
+      <textarea id="reviewText" class="modal-textarea" rows="3" placeholder="Optional: எந்த feature பிடித்தது அல்லது ஏதாவது குறை இருந்தால் டைப் செய்யவும்..."></textarea>
+      <div style="margin-top: 0.625rem;display:flex;gap: 0.5rem;flex-wrap:wrap;">
+        <button type="button" id="submitReviewBtn" class="glass-btn primary-btn">Submit Review</button>
+        <span id="reviewStatusMsg" style="font-size: 0.7812rem;align-self:center;"></span>
+      </div>
+
+      <div id="siteReviewStats" style="margin-top: 0.75rem;padding: 0.75rem 0.875rem;border-radius: 0.875rem;background:rgba(255,255,255,0.06);border:1px solid var(--border);font-size: 0.8125rem;color:#e2e8f0;"></div>
+
+      <div class="upload-box">
+        <strong id="exitUploadTitle" style="color:var(--accent-2);font-size: 0.8438rem;display:block;">📤 Upload Files / Question Papers</strong>
+        <p id="exitUploadDesc" style="font-size: 0.7812rem;color:#cbd5e1;margin-top: 0.25rem;line-height:1.5;">
+          நீங்கள் ஏதாவது ஃபைல்ஸ் அல்லது வினாத்தாள்கள் வைத்திருந்தால், மேலே உள்ள <strong>📤 Upload File</strong> பட்டன் மூலம் பதிவேற்றம் செய்யலாம்.
+        </p>
+      </div>
+
+      <div style="margin-top: 0.875rem;display:flex;justify-content:flex-end;gap: 0.625rem;flex-wrap:wrap;">
+        <button type="button" id="exitStayBtn" class="glass-btn primary-btn" data-action="close-exit-review">Stay on Page</button>
+        <button type="button" id="exitLeaveBtn" class="glass-btn" style="border-color:rgba(248,113,113,0.6);color:#fca5a5;">Exit Website</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tourLayer" class="tour-layer" aria-hidden="true">
+    <div id="tourSpotlight" class="tour-spotlight"></div>
+    <div id="tourTooltip" class="tour-tooltip">
+      <div id="tourArrow" class="tour-arrow top"></div>
+      <div id="tourMeta" class="tour-meta">STEP 1 / 6</div>
+      <div id="tourMsg" class="tour-msg"></div>
+      <div class="tour-actions">
+        <button type="button" class="glass-btn" data-action="skip-tour" id="tourSkipBtn">Skip</button>
+        <div style="display:flex;gap: 0.375rem;">
+          <button type="button" class="glass-btn" data-action="prev-tour" id="tourPrevBtn">Back</button>
+          <button type="button" class="glass-btn primary-btn" data-action="next-tour" id="tourNextBtn">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="quizModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap: 0.625rem;">
+        <h3 id="quizTitle" style="font-size: 1.125rem;color:var(--accent-1);">Quiz</h3>
+        <button type="button" class="glass-btn" data-action="close-quiz">✕</button>
+      </div>
+      <div id="quizBody" style="margin-top: 0.625rem;"></div>
+    </div>
+  </div>
+
+  <script src="./tamil_1.js"></script>
+  <script src="./english_1.js"></script>
+  <script src="./maths_1.js"></script>
+  <script src="./evs_1.js"></script>
+  <script src="./statistics_12_en.js"></script>
+  <script src="./statistics_12_ta.js"></script>
+  <script src="./commerce_12_en.js"></script>
+  <script src="./commerce_12_ta.js"></script>
+  <script src="./economics_12_en.js"></script>
+  <script src="./economics_12_ta.js"></script>
+  <script src="./compapp_12_en.js"></script>
+  <script src="./compapp_12_ta.js"></script>
+  <script src="./compsci_12_en.js"></script>
+  <script src="./compsci_12_ta.js"></script>
+  <script src="./accountancy_12_en.js"></script>
+  <script src="./accountancy_12_ta.js"></script>
+  <script src="./maths_12_vol1_en.js"></script>
+  <script src="./maths_12_vol1_ta.js"></script>
+  <script src="./maths_12_vol2_en.js"></script>
+  <script src="./maths_12_vol2_ta.js"></script>
+  <script src="./tamil_12.js"></script>
+  <script src="./business_maths_12_en.js"></script>
+  <script src="./business_maths_12_ta.js"></script>
+  <script src="./chemistry_12_en.js"></script>
+  <script src="./chemistry_12_ta.js"></script>
+  <script src="./chemistry_12_vol2_en.js"></script>
+  <script src="./chemistry_12_vol2_ta.js"></script>
+  <script src="./physics_12_vol1_en.js"></script>
+  <script src="./physics_12_vol1_ta.js"></script>
+  <script src="./physics_12_vol2_en.js"></script>
+  <script src="./physics_12_vol2_ta.js"></script>
+  <script src="./history_12_en.js"></script>
+  <script src="./history_12_ta.js"></script>
+  <script src="./tamil_10.js"></script>
+  <script src="./english_12.js"></script>
+  <script src="./botany_pure_12_en.js"></script>
+  <script src="./botany_pure_12_ta.js"></script>
+  <script src="./english_10.js"></script>
+  <script src="./zoology_12_en.js"></script>
+  <script src="./zoology_12_ta.js"></script>
+  <script src="./pure_zoology_12_en.js"></script>
+  <script src="./pure_zoology_12_ta.js"></script>
+  <script src="./maths_10_en.js"></script>
+  <script src="./maths_10_ta.js"></script>
+  <script src="./science_10_en.js"></script>
+  <script src="./science_10_ta.js"></script>
+  <script src="./botany_12_en.js"></script>
+  <script src="./botany_12_ta.js"></script>
+
+  <script>
+    (function () {
+      const OWNER_EMAIL = "pramodvinay2010@gmail.com";
+      const BOARD_KEY = "pv_front_scoreboard";
+      const LAST_KEY = "pv_last_quiz_result";
+      const MED_KEY = "pv_medium";
+
+      const THEMES = [
+        { a1: "#f5c542", a2: "#38bdf8", a3: "#8b5cf6" },
+        { a1: "#22d3ee", a2: "#3b82f6", a3: "#10b981" },
+        { a1: "#fb7185", a2: "#f59e0b", a3: "#a855f7" },
+        { a1: "#34d399", a2: "#06b6d4", a3: "#6366f1" }
+      ];
+      try {
+        const visitCount = Number(localStorage.getItem("pv_visit_count") || "0") + 1;
+        localStorage.setItem("pv_visit_count", String(visitCount));
+        const theme = THEMES[visitCount % THEMES.length];
+        document.documentElement.style.setProperty("--accent-1", theme.a1);
+        document.documentElement.style.setProperty("--accent-2", theme.a2);
+        document.documentElement.style.setProperty("--accent-3", theme.a3);
+      } catch (_) {}
+
+      const UI_TEXT = {
+        en: {
+          heroTitle: "1st Standard to 12th Standard — Samacheer Kalvi One-Words & Quiz Hub",
+          heroDesc: "Complete Tamil Nadu State Board (Samacheer Kalvi) hub from 1st Standard to 12th Standard, including all 11th and 12th groups. Practice Book-Back One-Words quizzes, add Book Inside One-Words quizzes chapter by chapter as you go, and access 1-Word Question Papers.",
+          pill1: "1st–12th All Groups", pill2: "Book-Back One-Words", pill3: "Book Inside One-Words", pill4: "1-Word Question Papers", pill5: "Voice Search",
+          placeholder: "Search subject, chapter, one-word...",
+          stdSuffix: "Standard Subjects",
+          classesLine: "Classes (1st–12th):",
+          bookBack: "Book-Back 1-Words Quiz", inside: "Book Inside 1-Words Quiz", papers: "1-Word Question Papers", book: "Book / Notes Link",
+          ready: "Quiz Ready", soon: "Coming Soon",
+          drawerReady: "Choose Book Inside 1-Words Quiz to pick Term & Chapter:", drawerSoon: "Chapters & quizzes for this subject can be added anytime in SUBJECT_CHAPTERS.",
+          term1: "1st Term", term2: "2nd Term", term3: "3rd Term",
+          selectChapter: "Select Chapter / Lesson",
+          chapterHint: "Tap a ready chapter to start its quiz",
+          footAboutTitle: "About Portal", footLine1: "Samacheer Kalvi • 1st Standard to 12th Standard (All Groups)", footLine2: "Book-Back One-Words • Book Inside One-Words • Question Papers",
+          boardTitle: "Completed Quiz Scoreboard", clearBoard: "Clear",
+          thLesson: "Chapter / Lesson", thMed: "Medium", thScore: "Score", thAcc: "Accuracy",
+          lblLatest: "Latest Score", lblBest: "Best Accuracy", lblCount: "Completed",
+          botName: "PV Study Bot",
+          welcomeBot: "All the best for your quiz! Ready to begin?",
+          startBtn: "Start Quiz",
+          promptBot: "All the best! Read carefully and pick the right option.",
+          happyBot: "Super! Great answer! Keep going!",
+          sadBot: "Better luck next time! Review the explanation below.",
+          nextBtn: "Next →", boardBtn: "View Scoreboard",
+          okLabel: "Super! Correct Answer", badLabel: "Better luck next time",
+          rightLabel: "Correct Answer", whyWrong: "Why your choice was wrong", exp: "Explanation",
+          winBot: (c, t, p) => `Super! You scored ${c}/${t} (${p}%). Outstanding work!`,
+          loseBot: (c, t, p) => `Better luck next time! You scored ${c}/${t} (${p}%). Retry wrong ones to improve!`,
+          closeBtn: "Submit / Close", retryBtn: "Retry Wrong Questions Only", restartBtn: "Restart Full Quiz",
+          closedMsg: "Quiz submitted and your score has been updated on the front scoreboard.",
+          noQuiz: "Questions for this term/chapter haven't been added yet. Add them in SUBJECT_CHAPTERS.",
+          firefoxMic: "Firefox desktop does not support built-in Voice Search. Use Chrome or Edge, or type above.",
+          localMic: "Mic needs HTTPS or localhost (WampServer). If opened as file://, Chrome/Edge may block it.",
+          tour: [
+            { target: "#mediumSwitch", msg: "Step 1: Please select English Medium or தமிழ் மீடியம் first to continue." },
+            { target: "#searchTourTarget", msg: "Step 2: Type a subject or tap 🎤 inside the search bar to search by voice." },
+            { target: "#classStrip", msg: "Step 3: Pick any class from 1st Standard to 12th Standard (or use the bottom class bar)." },
+            { target: "#subjectGrid", msg: "Step 4: Tap any subject card in your selected class & group to open its quiz options." },
+            { target: "#quizTypes", msg: "Step 5: Pick Book Inside 1-Words Quiz to open Term 1 / Term 2 / Term 3." },
+            { target: "#lessonPanel", msg: "Step 6: Pick a term & tap any ready chapter to start its quiz." },
+            { target: "#pvBotToggle", msg: "Step 7: PV Bot is here. Ask it any question you have about lessons, quizzes or this website." }
+          ]
+        },
+        ta: {
+          heroTitle: "1-ஆம் வகுப்பு முதல் 12-ஆம் வகுப்பு வரை — சமச்சீர் கல்வி One-Words & Quiz தளம்",
+          heroDesc: "11-ஆம் மற்றும் 12-ஆம் வகுப்பின் அனைத்துப் பிரிவுகள் (Groups) உட்பட, 1-ஆம் வகுப்பு முதல் 12-ஆம் வகுப்பு வரையிலான தமிழ்நாடு சமச்சீர் கல்வித் தளம். Book-Back One-Words பயிற்சி, ஃப்ரீ டைமில் சேர்க்கும் Book Inside One-Words Quiz மற்றும் 1-Word Question Papers அனைத்தும் இங்கே.",
+          pill1: "1–12 அனைத்துப் பிரிவுகள்", pill2: "Book-Back One-Words", pill3: "Book Inside One-Words", pill4: "1-Word Question Papers", pill5: "குரல் தேடல்",
+          placeholder: "பாடம், அத்தியாயம், one-word தேடுங்கள்...",
+          stdSuffix: "ஆம் வகுப்பு பாடங்கள்",
+          classesLine: "வகுப்புகள் (1st–12th):",
+          bookBack: "Book-Back 1-Words Quiz", inside: "Book Inside 1-Words Quiz", papers: "1-Word Question Papers", book: "புத்தகம் / குறிப்புகள்",
+          ready: "Quiz தயார்", soon: "Coming Soon",
+          drawerReady: "பருவம் மற்றும் பாடத்தைத் தேர்ந்தெடுக்க Book Inside 1-Words Quiz-ஐத் தொடுங்கள்:", drawerSoon: "இந்தப் பாடத்திற்கான அத்தியாயங்களை SUBJECT_CHAPTERS-இல் எப்போது வேண்டுமானாலும் சேர்க்கலாம்.",
+          term1: "முதல் பருவம் (Term 1)", term2: "இரண்டாம் பருவம் (Term 2)", term3: "மூன்றாம் பருவம் (Term 3)",
+          selectChapter: "அத்தியாயம் / பாடத்தைத் தேர்ந்தெடுக்கவும்",
+          chapterHint: "தயாராக உள்ள அத்தியாயத்தைத் தொட்டு Quiz தொடங்கவும்",
+          footAboutTitle: "தளத்தைப் பற்றி", footLine1: "சமச்சீர் கல்வி • 1-ஆம் வகுப்பு முதல் 12-ஆம் வகுப்பு வரை (அனைத்துப் பிரிவுகள்)", footLine2: "Book-Back One-Words • Book Inside One-Words • Question Papers",
+          boardTitle: "முடிக்கப்பட்ட வினாடி வினா மதிப்பெண் பட்டியல்", clearBoard: "அழி",
+          thLesson: "அத்தியாயம் / பாடம்", thMed: "மீடியம்", thScore: "மதிப்பெண்", thAcc: "துல்லியம்",
+          lblLatest: "சமீபத்திய மதிப்பெண்", lblBest: "சிறந்த துல்லியம்", lblCount: "முடித்தவை",
+          botName: "எச்ஜேகே கல்வி ரோபோ",
+          welcomeBot: "உங்கள் வினாடி வினாவிற்கு வாழ்த்துகள்! தொடங்கத் தயாரா?",
+          startBtn: "வினாடி வினாவைத் தொடங்கு",
+          promptBot: "வாழ்த்துகள்! வினாவை நன்கு படித்து சரியான விடையைத் தேர்ந்தெடுக்கவும்.",
+          happyBot: "சூப்பர்! அருமையான விடை! தொடர்ந்து முயற்சியுங்கள்!",
+          sadBot: "அடுத்த முறை இன்னும் சிறப்பாகச் செய்யலாம்! கீழே உள்ள விளக்கத்தைப் படிக்கவும்.",
+          nextBtn: "அடுத்து →", boardBtn: "மதிப்பெண் பட்டியல்",
+          okLabel: "சூப்பர்! சரியான விடை", badLabel: "அடுத்த முறை சிறப்பாக முயற்சிக்கவும்",
+          rightLabel: "சரியான விடை", whyWrong: "நீங்கள் தேர்ந்தெடுத்த விடை ஏன் தவறு", exp: "விளக்கம்",
+          winBot: (c, t, p) => `சூப்பர்! நீங்கள் ${t}-க்கு ${c} (${p}%) மதிப்பெண் பெற்றுள்ளீர்கள்!`,
+          loseBot: (c, t, p) => `அடுத்த முறை இன்னும் சிறப்பாகச் செய்யலாம்! நீங்கள் ${t}-க்கு ${c} (${p}%) பெற்றுள்ளீர்கள்.`,
+          closeBtn: "சமர்ப்பி / மூடு", retryBtn: "தவறான வினாக்களை மட்டும் மீண்டும் முயற்சி", restartBtn: "முழு வினாடி வினாவையும் மீண்டும் தொடங்கு",
+          closedMsg: "வினாடி வினா சமர்ப்பிக்கப்பட்டது; உங்கள் மதிப்பெண் முகப்புப் பட்டியலில் சேர்க்கப்பட்டுள்ளது.",
+          noQuiz: "இந்தப் பருவம்/பாடத்திற்கான வினாக்கள் இன்னும் சேர்க்கப்படவில்லை. SUBJECT_CHAPTERS-இல் சேர்க்கவும்.",
+          firefoxMic: "Firefox-ல் உள்ளமைக்கப்பட்ட Voice Search இல்லை. Chrome/Edge பயன்படுத்தவும் அல்லது டைப் செய்யவும்.",
+          localMic: "Mic-க்கு HTTPS அல்லது localhost (WampServer) தேவை. file:// ஆகத் திறந்தால் சில பிரவுசர்கள் தடுக்கும்.",
+          tour: [
+            { target: "#mediumSwitch", msg: "படி 1: தொடர முதலில் English Medium அல்லது தமிழ் மீடியம் கட்டாயம் தேர்ந்தெடுக்கவும்." },
+            { target: "#searchTourTarget", msg: "படி 2: பாடத்தை டைப் செய்யலாம் அல்லது 🎤 மைக் மூலம் குரலில் தேடலாம்." },
+            { target: "#classStrip", msg: "படி 3: 1st முதல் 12th வரை எந்த வகுப்பையும் தேர்ந்தெடுக்கலாம்." },
+            { target: "#subjectGrid", msg: "படி 4: தேர்ந்தெடுத்த வகுப்பு/பிரிவில் உள்ள எந்தப் பாட அட்டையையும் தொட்டுத் திறக்கலாம்." },
+            { target: "#quizTypes", msg: "படி 5: Book Inside 1-Words Quiz தொட்டு Term 1 / Term 2 / Term 3 தேர்ந்தெடுக்கவும்." },
+            { target: "#lessonPanel", msg: "படி 6: பருவம் தேர்ந்தெடுத்து பாடத்தைத் தொடங்குங்கள்." },
+            { target: "#pvBotToggle", msg: "படி 7: இங்கே PV Bot உள்ளது. பாடம், Quiz அல்லது இந்த வெப்சைட் பற்றி உங்கள் கேள்வியைக் கேட்கலாம்." }
+          ]
+        }
+      };
+
+      function makeQ(id, qEn, qTa, opts, correctIdx, expEn, expTa) {
+        const options = opts.map(([en, ta, whyEn, whyTa]) => ({
+          text: { en, ta },
+          whyWrong: { en: whyEn, ta: whyTa }
+        }));
+        return {
+          id,
+          q: { en: qEn, ta: qTa },
+          options,
+          correctText: { en: opts[correctIdx][0], ta: opts[correctIdx][1] },
+          explanation: { en: expEn, ta: expTa }
+        };
+      }
+
+      const CLASSES_DESC = ["12th","11th","10th","9th","8th","7th","6th","5th","4th","3rd","2nd","1st"];
+      const CLASSES_ASC  = [...CLASSES_DESC].reverse();
+
+      const SUBJECTS_BY_MED = {
+        en: {
+          junior: ["Tamil", "English", "Mathematics", "Environmental Science"],
+          senior: ["Accountancy","Bio-Botany","Bio-Zoology","Biology","Botany","Business Maths","Chemistry","Commerce","Computer Applications","Computer Science","Economics","English","History","Physics","Statistics","Tamil","Zoology"]
+        },
+        ta: {
+          junior: ["தமிழ்", "ஆங்கிலம்", "கணிதம்", "சூழ்நிலையியல்"],
+          senior: ["புள்ளியியல்","கணக்குப்பதிவியல்","தாவரவியல்","விலங்கியல்","உயிரியல்","தூய தாவரவியல்","வணிகக் கணிதம்","வேதியியல்","வணிகவியல்","கணினிப் பயன்பாடுகள்","கணினி அறிவியல்","பொருளாதாரம்","ஆங்கிலம்","வரலாறு","இயற்பியல்","தமிழ்","தூய விலங்கியல்"]
+        }
+      };
+
+      const SUBJECT_CHAPTERS = {
+        "en|12th|Commerce": window.COMMERCE_12_EN || [],
+        "ta|12th|வணிகவியல்": window.COMMERCE_12_TA || []
+      };
+
+      let medium = (localStorage.getItem(MED_KEY) === "ta") ? "ta" : "en";
+      let mediumChosen = false;
+      let activeClass = "12th";
+      let activeSubject = "";
+      let activeCategory = "inside";
+      let activeTerm = 1;
+      let tourIndex = 0;
+      let tourScrollTimer = null;
+
+      const searchInput = document.getElementById("searchInput");
+      const subjectsSection = document.getElementById("subjectsSection");
+      const drawer = document.getElementById("drawer");
+      const termBar = document.getElementById("termBar");
+      const lessonPanel = document.getElementById("lessonPanel");
+      const quizModal = document.getElementById("quizModal");
+      const statusNote = document.getElementById("statusNote");
+      const tourLayer = document.getElementById("tourLayer");
+      const tourSpotlight = document.getElementById("tourSpotlight");
+      const tourTooltip = document.getElementById("tourTooltip");
+      const tourArrow = document.getElementById("tourArrow");
+      const mediumSwitch = document.getElementById("mediumSwitch");
+      const mediumSideToast = document.getElementById("mediumSideToast");
+
+      function isPrimaryJunior(cls) { return cls === "1st"; }
+      function isTamilSubjectName(sub) { return /^(tamil|தமிழ்)$/i.test(String(sub || "").trim()); }
+      function isEnglishSubjectName(sub) { return /^(english|ஆங்கிலம்)$/i.test(String(sub || "").trim()); }
+
+      SUBJECT_CHAPTERS["en|12th|Tamil"] = window.TAMIL_12 || [];
+      SUBJECT_CHAPTERS["ta|12th|தமிழ்"] = window.TAMIL_12 || [];
+      SUBJECT_CHAPTERS["en|12th|Economics"] = window.ECONOMICS_12_EN || [];
+      SUBJECT_CHAPTERS["ta|12th|பொருளாதாரம்"] = window.ECONOMICS_12_TA || [];
+      SUBJECT_CHAPTERS["en|12th|Computer Applications"] = window.COMPAPP_12_EN || [];
+      SUBJECT_CHAPTERS["ta|12th|கணினிப் பயன்பாடுகள்"] = window.COMPAPP_12_TA || [];
+      SUBJECT_CHAPTERS["en|12th|Accountancy"] = window.ACCOUNTANCY_12_EN || [];
+      SUBJECT_CHAPTERS["ta|12th|கணக்குப்பதிவியல்"] = window.ACCOUNTANCY_12_TA || [];
+      SUBJECT_CHAPTERS["en|12th|Computer Science"] = window.COMPSCI_12_EN || [];
+      SUBJECT_CHAPTERS["ta|12th|கணினி அறிவியல்"] = window.COMPSCI_12_TA || [];
+      SUBJECT_CHAPTERS["en|12th|Mathematics"] = [].concat(
+        (window.MATH12_VOL1_EN || []).map(c => Object.assign({}, c, { vol: c.vol || 1, bookBack: c.bookBack || [] })),
+        (window.MATH12_VOL2_EN || []).map(c => Object.assign({}, c, { vol: c.vol || 2, bookBack: c.bookBack || [] }))
+      );
+      SUBJECT_CHAPTERS["ta|12th|கணிதம்"] = [].concat(
+        (window.MATH12_VOL1_TA || []).map(c => Object.assign({}, c, { vol: c.vol || 1, bookBack: c.bookBack || [] })),
+        (window.MATH12_VOL2_TA || []).map(c => Object.assign({}, c, { vol: c.vol || 2, bookBack: c.bookBack || [] }))
+      );
+
+      const asVol = (list, v) => (list || []).map(c => Object.assign({}, c, { vol: c.vol || v, bookBack: c.bookBack || [] }));
+      const addSubject = (en, ta, listEn, listTa) => { SUBJECT_CHAPTERS["en|12th|" + en] = listEn; SUBJECT_CHAPTERS["ta|12th|" + ta] = listTa; };
+      const oneBook = list => (list || []).map(({ vol, ...c }) => c);
+      addSubject("Business Maths", "வணிகக் கணிதம்", oneBook(window.BUSMATHS_12_EN), oneBook(window.BUSMATHS_12_TA));
+      addSubject("Chemistry", "வேதியியல்",
+        asVol(window.CHEMISTRY_12_EN, 1).concat(asVol(window.CHEMISTRY_12_VOL2_EN, 2)),
+        asVol(window.CHEMISTRY_12_TA, 1).concat(asVol(window.CHEMISTRY_12_VOL2_TA, 2)));
+      addSubject("Physics", "இயற்பியல்",
+        asVol(window.PHYSICS12_EN_VOL1, 1).concat(asVol(window.PHYSICS12_EN_VOL2, 2)),
+        asVol(window.PHYSICS12_TA_VOL1, 1).concat(asVol(window.PHYSICS12_TA_VOL2, 2)));
+      addSubject("Statistics", "புள்ளியியல்", window.STATISTICS_12_EN || [], window.STATISTICS_12_TA || []);
+      addSubject("History", "வரலாறு", window.HISTORY_12_EN || [], window.HISTORY_12_TA || []);
+      addSubject("Bio-Botany", "தாவரவியல்", window.BOTANY_12_EN || [], window.BOTANY_12_TA || []);
+      // 12th Biology holds two parts: Bio-Botany and Bio-Zoology
+      const BIO = { en: { main: "Biology", parts: ["Bio-Botany", "Bio-Zoology"] }, ta: { main: "உயிரியல்", parts: ["தாவரவியல்", "விலங்கியல்"] } };
+      const bioLabels = { en: ["Bio-Botany", "Bio-Zoology"], ta: ["பயோ-பாட்டனி (தாவரவியல்)", "பயோ-சுவாலஜி (விலங்கியல்)"] };
+      const hasQuiz = sub => (getChaptersFor(medium, activeClass, sub) || []).some(c => (c.bookBack && c.bookBack.length) || (c.inside && c.inside.length));
+      function renderBioPicker(subjectName) {
+        const picker = document.getElementById("bioPicker"), types = document.getElementById("quizTypes");
+        const bio = BIO[medium];
+        const inBio = activeClass === "12th" && (subjectName === bio.main || bio.parts.includes(subjectName));
+        picker.style.display = inBio ? "" : "none";
+        types.style.display = inBio && subjectName === bio.main ? "none" : "";
+        picker.innerHTML = !inBio ? "" : bio.parts.map((part, i) => {
+          const t = UI_TEXT[medium], ready = hasQuiz(part);
+          return `<button type="button" class="action-btn${part === subjectName ? " active" : ""}" data-bio="${part}"><span>${bioLabels[medium][i]}</span><span style="color:${ready ? "#4ade80" : "#94a3b8"};font-size:0.75rem;">${ready ? "● " + t.ready : "○ " + t.soon}</span></button>`;
+        }).join("");
+      }
+
+      SUBJECT_CHAPTERS["en|12th|English"] = SUBJECT_CHAPTERS["ta|12th|ஆங்கிலம்"] = window.ENGLISH_12 || [];
+      // 12th Bio-Zoology
+      SUBJECT_CHAPTERS["en|12th|Bio-Zoology"] = window.ZOOLOGY_12_EN || [];
+      SUBJECT_CHAPTERS["ta|12th|விலங்கியல்"] = window.ZOOLOGY_12_TA || [];
+
+      SUBJECT_CHAPTERS["en|10th|English"] = SUBJECT_CHAPTERS["ta|10th|ஆங்கிலம்"] = window.ENGLISH_10 || [];
+      // 12th Botany (Pure Science)
+      SUBJECT_CHAPTERS["en|12th|Botany"] = window.PURE_BOTANY_12_EN || [];
+      SUBJECT_CHAPTERS["ta|12th|தூய தாவரவியல்"] = window.PURE_BOTANY_12_TA || [];
+
+      // 12th Zoology (Pure Science)
+SUBJECT_CHAPTERS["en|12th|Zoology"] = window.PURE_ZOOLOGY_12_EN || [];
+SUBJECT_CHAPTERS["ta|12th|தூய விலங்கியல்"] = window.PURE_ZOOLOGY_12_TA || [];
+
+// 1st Standard (3 terms)
+      SUBJECT_CHAPTERS["en|1st|Tamil"] = SUBJECT_CHAPTERS["ta|1st|தமிழ்"] = window.TAMIL_1 || [];
+      SUBJECT_CHAPTERS["en|1st|English"] = SUBJECT_CHAPTERS["ta|1st|ஆங்கிலம்"] = window.ENGLISH_1 || [];
+      SUBJECT_CHAPTERS["en|1st|Mathematics"] = window.MATHS_1_EN || [];
+      SUBJECT_CHAPTERS["ta|1st|கணிதம்"] = window.MATHS_1_TA || [];
+      SUBJECT_CHAPTERS["en|1st|Environmental Science"] = window.EVS_1_EN || [];
+      SUBJECT_CHAPTERS["ta|1st|சூழ்நிலையியல்"] = window.EVS_1_TA || [];
+      
+      // 10th Standard
+      // 10th Tamil: show every question under Book-Back, one button per lesson
+      const allInBookBack = list => {
+        const map = new Map();
+        (list || []).forEach(c => {
+          const key = (c.term || 1) + "|" + (c.ta || c.en || c.num);
+          if (!map.has(key)) map.set(key, Object.assign({}, c, { bookBack: [], inside: [] }));
+          map.get(key).bookBack.push(...(c.bookBack || []), ...(c.inside || []));
+        });
+        return Array.from(map.values());
+      };
+      SUBJECT_CHAPTERS["en|10th|Tamil"] = SUBJECT_CHAPTERS["ta|10th|தமிழ்"] = allInBookBack(window.TAMIL_10);
+      SUBJECT_CHAPTERS["en|10th|Mathematics"] = window.MATH10_EN || [];
+      SUBJECT_CHAPTERS["ta|10th|கணிதம்"] = window.MATH10_TA || [];
+      SUBJECT_CHAPTERS["en|10th|Science"] = window.SCIENCE10_EN || [];
+      SUBJECT_CHAPTERS["ta|10th|அறிவியல்"] = window.SCIENCE10_TA || [];
+
+      const VOLUMES = { "Mathematics": ["1–6", "7–12"], "Chemistry": ["1–7", "8–15"], "Physics": ["1–5", "6–11"] };
+      const TA_NAMES = { "கணிதம்": "Mathematics", "வேதியியல்": "Chemistry", "இயற்பியல்": "Physics" };
+      let mathVol = 0;
+      function isMath12() { return activeClass === "12th" && !!VOLUMES[TA_NAMES[activeSubject] || activeSubject]; }
+      function renderMath12(chapters, t) {
+        const ta = medium === "ta", vol = ta ? "தொகுதி" : "Volume";
+        const btn = (attr, ready, top, title) => `<button type="button" class="lesson-btn ${ready ? "ready" : "soon"}" ${attr}><div class="lesson-top"><span style="color:var(--accent-1);">${top}</span><span style="color:${ready ? "#4ade80" : "#94a3b8"};">${ready ? "● " + t.ready : "○ " + t.soon}</span></div><strong style="font-size: 0.875rem;line-height:1.35;">${title}</strong></button>`;
+        if (!mathVol) return `<div class="vol-row">` + [1, 2].map(v => {
+          const ready = chapters.some(c => Number(c.vol) === v && c.bookBack && c.bookBack.length);
+          return `<button type="button" class="action-btn vol-chip" data-vol="${v}"><span>${vol} ${v}</span><span style="color:${ready ? "#4ade80" : "#94a3b8"};font-size:0.75rem;">${ready ? "● " + t.ready : "○ " + t.soon}</span></button>`;
+        }).join("") + `</div>`;
+        const lessons = chapters.filter(c => Number(c.vol) === mathVol).map(c =>
+          btn(`data-ch-term="1" data-ch-num="${c.num}"`, c.bookBack && c.bookBack.length, `${ta ? "பாடம்" : "Lesson"} ${c.num}`, c[medium])).join("");
+        return `<button type="button" class="glass-btn vol-chip vol-back" data-vol="0">← ${vol} ${mathVol}</button>`
+          + (lessons || `<p style="color:var(--muted);font-size: 0.8438rem;grid-column:1/-1;">${t.soon}</p>`);
+      }
+
+      function showVolume(v) {
+        const from = mathVol;
+        mathVol = v;
+        renderLessonList("bookBack");
+        const next = document.querySelector(v ? "#lessonGrid .vol-back" : `#lessonGrid [data-vol="${from}"]`);
+        if (next) next.focus({ preventScroll: true });
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        lessonPanel.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+      }
+
+      function getContentLangForSubject(sub) {
+        if (activeClass === "12th" && /^(commerce|வணிகவியல்)$/i.test(String(sub || "").trim())) return medium;
+        if (medium === "ta" && isTamilSubjectName(sub) && activeTerm === 3) return "en";
+        if (isEnglishSubjectName(sub)) return "en";
+        if (isTamilSubjectName(sub)) return "ta";
+        return medium;
+      }
+
+      function getChaptersFor(med, cls, sub) {
+        const direct = SUBJECT_CHAPTERS[`${med}|${cls}|${sub}`];
+        if (direct) return direct;
+        const alt = med === "ta" ? "en" : "ta";
+        const map = {
+          "Tamil": "தமிழ்", "தமிழ்": "Tamil",
+          "English": "ஆங்கிலம்", "ஆங்கிலம்": "English",
+          "Mathematics": "கணிதம்", "கணிதம்": "Mathematics",
+          "Environmental Science": "சூழ்நிலையியல்", "சூழ்நிலையியல்": "Environmental Science",
+          "Commerce": "வணிகவியல்", "வணிகவியல்": "Commerce"
+        };
+        const altSub = map[sub];
+        return altSub ? (SUBJECT_CHAPTERS[`${alt}|${cls}|${altSub}`] || null) : null;
+      }
+
+      function getBoardList() {
+        try { return JSON.parse(localStorage.getItem(BOARD_KEY) || "[]"); } catch (_) { return []; }
+      }
+
+      function recordScore(entry) {
+        const list = getBoardList();
+        list.unshift(entry);
+        localStorage.setItem(BOARD_KEY, JSON.stringify(list.slice(0, 20)));
+        localStorage.setItem(LAST_KEY, JSON.stringify(entry));
+        renderScoreboard();
+      }
+
+      function renderScoreboard() {
+        const panel = document.getElementById("frontScoreboard");
+        const list = getBoardList();
+        if (!list.length) { panel.classList.remove("open"); return; }
+        panel.classList.add("open");
+        const t = UI_TEXT[medium];
+        const latest = list[0];
+        const best = Math.max(...list.map(x => Number(x.pct) || 0));
+        document.getElementById("boardSummary").innerHTML = `
+          <div class="score-box"><strong>${latest.correct}/${latest.total}</strong><span>${t.lblLatest}</span></div>
+          <div class="score-box"><strong>${best}%</strong><span>${t.lblBest}</span></div>
+          <div class="score-box"><strong>${list.length}</strong><span>${t.lblCount}</span></div>
+        `;
+        document.getElementById("boardRows").innerHTML = list.map(r => `
+          <tr>
+            <td>${r.lesson}</td>
+            <td>${r.medium === "ta" ? "தமிழ்" : "English"}</td>
+            <td><strong>${r.correct}/${r.total}</strong></td>
+            <td>${r.pct}%</td>
+          </tr>
+        `).join("");
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      let confettiId = null;
+      function launchConfetti() {
+        const canvas = document.getElementById("confettiCanvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const colors = ["#38bdf8", "#4ade80", "#fbbf24", "#f472b6", "#c084fc"];
+        const pieces = Array.from({ length: 110 }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
+          w: Math.random() * 9 + 5, h: Math.random() * 5 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)], speed: Math.random() * 3.5 + 2
+        }));
+        let frames = 0;
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(p => { p.y += p.speed; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.w, p.h); });
+          if (++frames < 190) confettiId = requestAnimationFrame(draw);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        draw();
+      }
+      function stopConfetti() {
+        if (confettiId) cancelAnimationFrame(confettiId);
+        const c = document.getElementById("confettiCanvas");
+        if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
+      }
+
+      function openSubjectDrawer(subjectName) {
+        const t = UI_TEXT[medium];
+        activeSubject = subjectName;
+        const junior1st = isPrimaryJunior(activeClass);
+        document.querySelector('[data-quiz="bookBack"]').style.display = junior1st ? "none" : "flex";
+        document.getElementById("linkPapers").style.display = junior1st ? "none" : "flex";
+        document.getElementById("linkBook").style.display = junior1st ? "none" : "flex";
+
+        const chapters = getChaptersFor(medium, activeClass, activeSubject);
+        const hasAny = Array.isArray(chapters) && chapters.length > 0;
+        document.getElementById("drawerTitle").textContent = `${activeClass} — ${activeSubject}`;
+        document.getElementById("drawerSub").textContent = hasAny ? t.drawerReady : t.drawerSoon;
+        termBar.style.display = "none";
+        lessonPanel.classList.remove("open");
+        renderBioPicker(subjectName);
+        if (activeClass === "12th" && subjectName === BIO[medium].main) document.getElementById("drawerSub").textContent = medium === "ta" ? "பிரிவைத் தேர்ந்தெடுக்கவும்" : "Choose Bio-Botany or Bio-Zoology";
+        drawer.classList.add("open");
+      }
+
+      function renderTermBar() {
+        const t = UI_TEXT[medium];
+        termBar.style.display = "flex";
+        termBar.innerHTML = [1, 2, 3].map(num => {
+          const label = num === 1 ? t.term1 : (num === 2 ? t.term2 : t.term3);
+          return `<button type="button" class="term-btn${activeTerm === num ? " active" : ""}" data-term="${num}">${label}</button>`;
+        }).join("");
+      }
+
+      function renderLessonList(kind, termNum = activeTerm) {
+        activeCategory = kind;
+        activeTerm = termNum;
+        const t = UI_TEXT[medium];
+        const junior1st = isPrimaryJunior(activeClass);
+        const allChapters = getChaptersFor(medium, activeClass, activeSubject) || [];
+        const chapters = junior1st ? allChapters.filter(c => (c.term || 1) === activeTerm) : allChapters;
+
+        const grid = document.getElementById("lessonGrid");
+        const heading = document.getElementById("lessonPanelHeading");
+        const hint = document.getElementById("lessonPanelHint");
+        const contentLang = getContentLangForSubject(activeSubject);
+
+        if (junior1st) renderTermBar();
+        else termBar.style.display = "none";
+
+        const catTitle = kind === "inside" ? t.inside : t.bookBack;
+        const termTag = junior1st ? ` • Term ${activeTerm}` : "";
+        heading.textContent = `${activeClass} ${activeSubject}${termTag} — ${catTitle} (${t.selectChapter})`;
+
+        if (!chapters.length) {
+          hint.textContent = "";
+          grid.innerHTML = `<p style="color:var(--muted);font-size: 0.8438rem;grid-column:1/-1;">${t.noQuiz}</p>`;
+          lessonPanel.classList.add("open");
+          return;
+        }
+
+        hint.textContent = t.chapterHint;
+        grid.classList.toggle("vol-mode", isMath12() && kind === "bookBack");
+        if (isMath12() && kind === "bookBack") { grid.innerHTML = renderMath12(chapters, t); lessonPanel.classList.add("open"); return; }
+        grid.innerHTML = chapters.map(ch => {
+          const bank = ch[kind];
+          const isReady = Array.isArray(bank) && bank.length > 0;
+          const chPrefix = (medium === "ta" && isTamilSubjectName(activeSubject) && (ch.term || 1) === 3)
+            ? `பாடம் ${ch.num}`
+            : (contentLang === "ta" ? `பாடம் ${ch.num}` : `Lesson ${ch.num}`);
+          const titleText = (medium === "ta" && isTamilSubjectName(activeSubject) && (ch.term || 1) === 3)
+            ? ch.ta
+            : ch[contentLang];
+          return `
+            <button type="button" class="lesson-btn ${isReady ? "ready" : "soon"}" data-ch-term="${ch.term || 1}" data-ch-num="${ch.num}">
+              <div class="lesson-top">
+                <span style="color:var(--accent-1);">${chPrefix}</span>
+                <span style="color:${isReady ? "#4ade80" : "#94a3b8"};">${isReady ? "● " + t.ready : "○ " + t.soon}</span>
+              </div>
+              <strong style="font-size: 0.875rem;line-height:1.35;">${titleText}</strong>
+            </button>
+          `;
+        }).join("");
+        lessonPanel.classList.add("open");
+      }
+
+      // ===== Report a question (Google Form) =====
+     const REPORT_FORM_ACTION = "";
+	 const REPORT_TEXT = {
+        en: { note: 'If any answer is wrong, please let me know using “Report this question”.', btn: '🚩 Report this question',
+              ask: 'Which answer do you think is correct?', extra: 'Comment (optional)', send: 'Send report', pick: 'Please choose an answer.',
+              sending: 'Sending…', sent: 'Report sent. Thank you!', fail: 'Could not send. Check your internet and try again.', setup: 'Reporting is not set up yet.' },
+        ta: { note: 'ஏதாவது விடை தவறாக இருந்தால், “இந்த வினாவைப் புகாரளி” மூலம் எனக்குத் தெரிவியுங்கள்.', btn: '🚩 இந்த வினாவைப் புகாரளி',
+              ask: 'எது சரியான விடை என்று நினைக்கிறீர்கள்?', extra: 'கருத்து (விருப்பம்)', send: 'புகாரை அனுப்பு', pick: 'ஒரு விடையைத் தேர்ந்தெடுக்கவும்.',
+              sending: 'அனுப்புகிறது…', sent: 'புகார் அனுப்பப்பட்டது. நன்றி!', fail: 'அனுப்ப முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.', setup: 'புகார் வசதி இன்னும் அமைக்கப்படவில்லை.' }
+      };
+
+      function plainText(html) {
+        const d = document.createElement('div');
+        d.innerHTML = String(html).replace(/(border-bottom:1px solid">[\s\S]*?<\/span>)/g, '$1/').replace(/<sup>/g, '^').replace(/<sub[^>]*>/g, '_');
+        return d.textContent.replace(/\s+/g, ' ').trim();
+      }
+
+      async function sendReport(data) {
+        if (!REPORT_FORM_LINK) return false;
+        const url = new URL(REPORT_FORM_LINK);
+        const body = new URLSearchParams();
+        url.searchParams.forEach((value, key) => {
+          if (key.startsWith('entry.') && value in data) body.append(key, data[value]);
+        });
+        if ([...body.keys()].length !== Object.keys(data).length) return false;
+        await fetch(url.origin + url.pathname.replace(/viewform$/, 'formResponse'), { method: 'POST', mode: 'no-cors', body });
+        return true;
+      }
+
+      function runGlassQuiz(bank, lessonLabel, contentLangOverride = null) {
+        const botUI = UI_TEXT[medium];
+        const contentLang = contentLangOverride || medium;
+        const body = document.getElementById("quizBody");
+        document.getElementById("quizTitle").textContent = lessonLabel;
+        stopConfetti();
+
+        if (!bank || !bank.length) {
+          body.innerHTML = `<p style="color:var(--muted);line-height:1.6;">${botUI.noQuiz}</p>`;
+          quizModal.classList.add("open"); quizModal.style.display = "flex";
+          return;
+        }
+
+        const LETTERS = contentLang === "ta" ? ["அ", "ஆ", "இ", "ஈ"] : ["A", "B", "C", "D"];
+        let mode = "welcome";
+        let session = [];
+        let idx = 0;
+        let answers = [];
+        let saved = false;
+
+        function startSession(source) {
+          stopConfetti();
+          saved = false;
+          session = shuffle(source).map(q => ({ raw: q, opts: q.fixed ? q.options : shuffle(q.options) }));
+          idx = 0;
+          answers = new Array(session.length).fill(null);
+          mode = "quiz";
+          draw();
+        }
+
+        function botBox(emoji, msg, mood = "") {
+          return `<div class="q-bot ${mood}"><div class="q-avatar">${emoji}</div><div><div style="font-size: 0.6875rem;font-weight:800;color:var(--accent-2);">${botUI.botName}</div><div style="font-size: 0.9062rem;font-weight:600;margin-top: 2px;">${msg}</div></div></div>`;
+        }
+
+        function draw() {
+          if (mode === "welcome") {
+            body.innerHTML = `${botBox("🤖", botUI.welcomeBot)}<div style="text-align:center;padding: 1.125rem 0;"><button type="button" class="glass-btn primary-btn" id="qStartBtn">${botUI.startBtn}</button></div><div style="text-align:center;font-size:0.8125rem;color:var(--muted);line-height:1.5;">${REPORT_TEXT[medium].note}</div>`;
+            document.getElementById("qStartBtn").onclick = () => startSession(bank);
+            return;
+          }
+          if (mode === "quiz") {
+            const item = session[idx];
+            const ans = answers[idx];
+            const score = answers.filter(x => x && x.ok).length;
+            const bot = !ans ? botBox("🤖", botUI.promptBot) : (ans.ok ? botBox("🤩", botUI.happyBot, "happy") : botBox("😅", botUI.sadBot, "sad"));
+            const optsHtml = item.opts.map((o, i) => {
+              let cls = "q-opt";
+              if (ans) {
+                if (o.text.en === item.raw.correctText.en) cls += " correct";
+                else if (o.text.en === ans.chosenEn && !ans.ok) cls += " wrong";
+              }
+              return `<button type="button" class="${cls}" ${ans ? "disabled" : ""} data-i="${i}"><strong>${LETTERS[i]}.</strong> ${o.text[contentLang]}</button>`;
+            }).join("");
+
+            const isLast = idx === session.length - 1;
+            const nextLabel = isLast ? botUI.boardBtn : botUI.nextBtn;
+
+            let fbRow = "";
+            if (ans) {
+              const chosenObj = item.opts.find(o => o.text.en === ans.chosenEn);
+              const why = ans.ok ? "" : `<div><strong>${botUI.whyWrong}:</strong> ${chosenObj ? chosenObj.whyWrong[medium] : ""}</div>`;
+              fbRow = `
+                <div class="q-fb-row">
+                  <div class="q-fb ${ans.ok ? "ok" : "bad"}">
+                    <div><strong>${ans.ok ? botUI.okLabel : botUI.badLabel}</strong> — ${botUI.rightLabel}: <strong>${item.raw.correctText[contentLang]}</strong></div>
+                    ${why}
+                    <div style="margin-top: 0.3125rem;"><strong>${botUI.exp}:</strong> ${item.raw.explanation[medium]}</div>
+                  </div>
+                </div>`;
+            }
+
+            body.innerHTML = `
+              <div style="display:flex;justify-content:space-between;font-size: 0.8125rem;color:var(--muted);"><span>${idx + 1} / ${session.length}</span><span>Score: <strong>${score}</strong></span></div>
+              ${bot}
+              <div style="font-size: 1.125rem;font-weight:700;line-height:1.45;">${item.raw.q[contentLang]}</div>
+              <div>${optsHtml}</div>
+              ${fbRow}
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-top:0.75rem;flex-wrap:wrap;">
+                <button type="button" class="glass-btn" id="qReportBtn">${REPORT_TEXT[medium].btn}</button>
+                ${ans ? `<button type="button" class="glass-btn primary-btn" id="qNextBtn" style="margin-left:auto;">${nextLabel}</button>` : ""}
+              </div>
+              <div id="qReportPanel" hidden style="margin-top:0.75rem;padding:0.75rem;border:1px solid var(--muted);border-radius:0.75rem;"></div>`;
+
+            body.querySelectorAll(".q-opt").forEach(btn => {
+              btn.onclick = () => {
+                if (answers[idx]) return;
+                const chosen = item.opts[Number(btn.dataset.i)];
+                answers[idx] = { raw: item.raw, chosenEn: chosen.text.en, ok: chosen.text.en === item.raw.correctText.en };
+                draw();
+              };
+            });
+            const reportBtn = document.getElementById("qReportBtn");
+            reportBtn.onclick = () => {
+              const R = REPORT_TEXT[medium];
+              const panel = document.getElementById("qReportPanel");
+              if (!panel.hidden) { panel.hidden = true; return; }
+              panel.innerHTML = `<div style="font-weight:700;margin-bottom:0.5rem;">${R.ask}</div>
+                ${item.opts.map((o, i) => `<label style="display:flex;gap:0.5rem;align-items:center;margin:0.375rem 0;"><input type="radio" name="qReportAns" value="${i}"><span><strong>${LETTERS[i]}.</strong> ${o.text[contentLang]}</span></label>`).join("")}
+                <textarea id="qReportNote" rows="2" maxlength="300" placeholder="${R.extra}" style="width:100%;box-sizing:border-box;margin:0.5rem 0;"></textarea>
+                <button type="button" class="glass-btn primary-btn" id="qReportSend">${R.send}</button>
+                <div id="qReportMsg" role="status" style="margin-top:0.5rem;"></div>`;
+              panel.hidden = false;
+              panel.scrollIntoView({ block: "nearest" });
+              document.getElementById("qReportSend").onclick = async (e) => {
+                const send = e.currentTarget;
+                const msg = document.getElementById("qReportMsg");
+                const picked = panel.querySelector('input[name="qReportAns"]:checked');
+                if (!picked) { msg.textContent = R.pick; return; }
+                const describe = o => o ? `(${"abcd"[item.raw.options.indexOf(o)]}) ${plainText(o.text[contentLang])}` : "-";
+                send.disabled = true;
+                msg.textContent = R.sending;
+                try {
+                 const REPORT_FORM_ACTION = "";
+
+const REPORT_ENTRIES = {
+  lesson: "entry.1322429211",
+  question: "entry.458049923",
+  shownAnswer: "entry.383342786",
+  suggestedAnswer: "entry.304336030"
+};
+
+async function sendQuestionReport({ lesson, question, shownAnswer, suggestedAnswer }) {
+  sendMailToOwner("Question report: " + lesson, "Question: " + question + "\nShown answer: " + shownAnswer + "\nSuggested answer: " + suggestedAnswer);
+  return true;
+}
+                const ok = await sendQuestionReport({
+            lesson: lessonLabel,
+            question: plainText(item.raw.q[contentLang]),
+            shownAnswer: describe(item.raw.options.find(o => o.text.en === item.raw.correctText.en)),
+            suggestedAnswer: describe(item.opts[Number(picked.value)]) + (document.getElementById("qReportNote").value.trim() ? " | " + document.getElementById("qReportNote").value.trim() : "")
+          });
+          msg.textContent = ok ? R.sent : R.fail;
+                  if (!ok) send.disabled = false;
+                } catch (err) {
+                  msg.textContent = R.fail;
+                  send.disabled = false;
+                }
+              };
+            };
+            const nextBtn = document.getElementById("qNextBtn");
+            if (nextBtn) {
+              nextBtn.onclick = () => {
+                if (isLast) { mode = "board"; draw(); } else { idx++; draw(); }
+              };
+            }
+            return;
+          }
+          if (mode === "board") {
+            const total = answers.length;
+            const correct = answers.filter(x => x && x.ok).length;
+            const wrong = total - correct;
+            const pct = Math.round((correct / total) * 100);
+            const wrongItems = answers.filter(x => x && !x.ok).map(x => x.raw);
+            if (!saved) {
+              saved = true;
+              recordScore({ lesson: lessonLabel, medium, correct, wrong, total, pct, completedAt: new Date().toISOString() });
+            }
+            const win = pct >= 60;
+            if (win) launchConfetti();
+            body.innerHTML = `
+              ${win ? botBox("🥳", botUI.winBot(correct, total, pct), "happy") : botBox("😔", botUI.loseBot(correct, total, pct), "sad")}
+              <div class="q-stats">
+                <div class="q-stat"><strong>${correct}/${total}</strong><span>Score</span></div>
+                <div class="q-stat"><strong style="color:#4ade80;">${correct}</strong><span>Correct</span></div>
+                <div class="q-stat"><strong style="color:#f87171;">${wrong}</strong><span>Wrong</span></div>
+              </div>
+              <div class="q-actions">
+                <button type="button" class="glass-btn" id="qCloseBtn">${botUI.closeBtn}</button>
+                <button type="button" class="glass-btn" id="qRetryBtn" ${wrongItems.length ? "" : "disabled"}>${botUI.retryBtn} (${wrongItems.length})</button>
+                <button type="button" class="glass-btn primary-btn" id="qRestartBtn">${botUI.restartBtn}</button>
+              </div>`;
+            document.getElementById("qCloseBtn").onclick = () => {
+              stopConfetti();
+              quizModal.classList.remove("open");
+              quizModal.style.display = "none";
+            };
+            document.getElementById("qRetryBtn").onclick = () => { if (wrongItems.length) startSession(wrongItems); };
+            document.getElementById("qRestartBtn").onclick = () => startSession(bank);
+            return;
+          }
+          stopConfetti();
+          body.innerHTML = `${botBox("👋", botUI.closedMsg, "happy")}`;
+        }
+
+        draw();
+        quizModal.classList.add("open"); quizModal.style.display = "flex";
+      }
+
+      window.addEventListener("message", (ev) => {
+        if (ev.data && ev.data.type === "PV_QUIZ_COMPLETED" && ev.data.payload) {
+          recordScore(ev.data.payload);
+        }
+      });
+
+      function prepareTourTarget(targetSelector) {
+        if (targetSelector === "#quizTypes") {
+          if (!activeSubject) openSubjectDrawer(medium === "ta" ? "வணிகவியல்" : "Commerce");
+          else drawer.classList.add("open");
+        }
+        if (targetSelector === "#lessonPanel") {
+          if (!activeSubject) openSubjectDrawer(medium === "ta" ? "வணிகவியல்" : "Commerce");
+          else drawer.classList.add("open");
+          renderLessonList(isPrimaryJunior(activeClass) ? "inside" : (activeCategory || "bookBack"), activeTerm);
+        }
+      }
+
+      function paintSpotlightOnly() {
+        const steps = UI_TEXT[medium].tour;
+        const step = steps[tourIndex];
+        let el = document.querySelector(step.target);
+        if (!el || el.style.display === "none") el = document.querySelector("header");
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const pad = 6;
+        const left = Math.max(4, rect.left - pad);
+        const top = Math.max(4, rect.top - pad);
+        const width = Math.min(window.innerWidth - 8, rect.width + pad * 2);
+        const height = Math.max(36, rect.height + pad * 2);
+
+        tourSpotlight.style.left = left + "px";
+        tourSpotlight.style.top = top + "px";
+        tourSpotlight.style.width = width + "px";
+        tourSpotlight.style.height = height + "px";
+
+        document.getElementById("tourMeta").textContent = `STEP ${tourIndex + 1} / ${steps.length}`;
+        document.getElementById("tourMsg").textContent = step.msg;
+        const tourNextBtn = document.getElementById("tourNextBtn");
+        const tourSkipBtn = document.getElementById("tourSkipBtn");
+        if (tourNextBtn) tourNextBtn.disabled = (tourIndex === 0 && !mediumChosen);
+        if (tourSkipBtn) tourSkipBtn.disabled = (tourIndex === 0 && !mediumChosen);
+
+        const uiScale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+        const tooltipW = Math.min(360 * uiScale, window.innerWidth - 24);
+        const tooltipLeft = Math.max(12, Math.min(rect.left, window.innerWidth - tooltipW - 12));
+        tourTooltip.style.left = tooltipLeft + "px";
+        tourTooltip.style.width = tooltipW + "px";
+
+        const headerHeight = (document.querySelector("header")?.getBoundingClientRect().height || 72) + 12;
+        const bottomSafe = window.innerHeight - 96 * uiScale;
+        const tooltipH = tourTooltip.offsetHeight || 165;
+
+        if (rect.bottom + tooltipH + 18 <= bottomSafe) {
+          tourTooltip.style.top = (rect.bottom + 14) + "px";
+          tourTooltip.style.bottom = "auto";
+          tourArrow.className = "tour-arrow top";
+          tourArrow.style.left = Math.max(18, Math.min(rect.left - tooltipLeft + 24, tooltipW - 36)) + "px";
+        } else if (rect.top - tooltipH - 18 >= headerHeight) {
+          tourTooltip.style.top = (rect.top - tooltipH - 14) + "px";
+          tourTooltip.style.bottom = "auto";
+          tourArrow.className = "tour-arrow bottom";
+          tourArrow.style.left = Math.max(18, Math.min(rect.left - tooltipLeft + 24, tooltipW - 36)) + "px";
+        } else {
+          tourTooltip.style.top = Math.max(headerHeight, Math.min(bottomSafe - tooltipH, (window.innerHeight - tooltipH) / 2)) + "px";
+          tourTooltip.style.bottom = "auto";
+          tourArrow.className = "tour-arrow top";
+          tourArrow.style.left = "28px";
+        }
+      }
+
+      function positionTourStep() {
+        const steps = UI_TEXT[medium].tour;
+        const step = steps[tourIndex];
+        prepareTourTarget(step.target);
+        let el = document.querySelector(step.target);
+        if (!el || el.style.display === "none") el = document.querySelector("header");
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const headerH = (document.querySelector("header")?.getBoundingClientRect().height || 72) + 16;
+        const outOfView = rect.top < headerH || rect.bottom > window.innerHeight - 190;
+        if (outOfView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        requestAnimationFrame(paintSpotlightOnly);
+        clearTimeout(tourScrollTimer);
+        tourScrollTimer = setTimeout(paintSpotlightOnly, 380);
+      }
+
+      const TOAST_VISIBLE_MS = 10000;
+      let toastHideTimer = null;
+      let toastShowTimer = null;
+
+      function hideTourToast() {
+        clearTimeout(toastShowTimer);
+        clearTimeout(toastHideTimer);
+        mediumSideToast.classList.remove("show");
+      }
+      function showTourToast() {
+        hideTourToast();
+        document.getElementById("mediumToastText").textContent = medium === "ta"
+          ? "தமிழ் மீடியம் தேர்வு செய்யப்பட்டது. அடுத்து பேஜை Refresh செய்தால் மட்டுமே மீண்டும் மாற்ற முடியும்."
+          : "English Medium selected. Refresh the page to switch medium again.";
+        mediumSideToast.classList.add("show");
+        toastHideTimer = setTimeout(hideTourToast, TOAST_VISIBLE_MS);
+      }
+      document.getElementById("mediumToastClose").addEventListener("click", hideTourToast);
+
+      function startTour() {
+        hideTourToast();
+        tourIndex = 0;
+        tourLayer.classList.add("active");
+        tourLayer.setAttribute("aria-hidden", "false");
+        setTimeout(positionTourStep, 90);
+      }
+      function stopTour(showNotice) {
+        clearTimeout(tourScrollTimer);
+        tourLayer.classList.remove("active");
+        tourLayer.setAttribute("aria-hidden", "true");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        hideTourToast();
+        if (showNotice) toastShowTimer = setTimeout(showTourToast, 400);
+      }
+
+      function renderClasses() {
+        document.getElementById("classStrip").innerHTML = CLASSES_DESC.map(cls =>
+          `<button type="button" class="chip${cls === activeClass ? " active" : ""}" data-class="${cls}">${cls}</button>`
+        ).join("");
+        document.getElementById("bottomClassLine").innerHTML = CLASSES_ASC.map(cls =>
+          `<button type="button" class="line-link${cls === activeClass ? " active" : ""}" data-class="${cls}">${cls}</button>`
+        ).join("");
+      }
+
+      function renderSubjects() {
+        const t = UI_TEXT[medium];
+        const q = searchInput.value.trim().toLowerCase();
+        const group = (activeClass === "12th" || activeClass === "11th") ? "senior" : "junior";
+        const base = activeClass === "10th" ? SUBJECTS_BY_MED[medium][group].map(s => s === "Environmental Science" ? "Science" : (s === "சூழ்நிலையியல்" ? "அறிவியல்" : s)) : SUBJECTS_BY_MED[medium][group];
+        const list = base.flatMap(s => activeClass === "12th" && (s === "History" || s === "வரலாறு") ? [s, medium === "ta" ? "கணிதம்" : "Mathematics"] : [s]).filter(s => s.toLowerCase().includes(q) || (activeClass === "12th" && s === BIO[medium].main && BIO[medium].parts.concat(bioLabels[medium]).some(p => p.toLowerCase().includes(q))));
+        document.getElementById("subjectGrid").innerHTML = list.map(sub => {
+          const chapters = getChaptersFor(medium, activeClass, sub);
+          const hasAnyQuiz = (Array.isArray(chapters) && chapters.some(c => (c.bookBack && c.bookBack.length) || (c.inside && c.inside.length))) || (activeClass === "12th" && sub === BIO[medium].main && BIO[medium].parts.some(hasQuiz));
+          return `
+            <div class="card" data-subject="${encodeURIComponent(sub)}">
+              <div class="card-top">
+                <span class="sub-badge">${activeClass}</span>
+                <span style="font-size: 0.6875rem;color:${hasAnyQuiz ? "#4ade80" : "#94a3b8"};">${hasAnyQuiz ? "● " + t.ready : "○ " + t.soon}</span>
+              </div>
+              <strong>${sub}</strong>
+              <small>${isPrimaryJunior(activeClass) ? "Inside Quiz • Term 1–3" : "Book-Back • Inside Quiz • Papers"}</small>
+            </div>
+          `;
+        }).join("");
+        document.getElementById("countText").textContent = `${list.length} (${medium.toUpperCase()})`;
+      }
+
+      function syncUI() {
+        const t = UI_TEXT[medium];
+        document.documentElement.lang = medium;
+        try { localStorage.setItem(MED_KEY, medium); } catch (_) {}
+        document.querySelectorAll(".med-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.medium === medium));
+        document.getElementById("heroTitle").textContent = t.heroTitle;
+        document.getElementById("heroDesc").textContent = t.heroDesc;
+        document.getElementById("pill1").textContent = t.pill1;
+        document.getElementById("pill2").textContent = t.pill2;
+        document.getElementById("pill3").textContent = t.pill3;
+        document.getElementById("pill4").textContent = t.pill4;
+        document.getElementById("pill5").textContent = t.pill5;
+        searchInput.placeholder = t.placeholder;
+        document.getElementById("gridTitle").textContent = `${activeClass} ${t.stdSuffix}`;
+        document.getElementById("lblClassesLine").textContent = t.classesLine;
+        document.getElementById("lblBookBack").textContent = t.bookBack;
+        document.getElementById("lblInside").textContent = t.inside;
+        document.getElementById("lblPapers").textContent = t.papers;
+        document.getElementById("lblBook").textContent = t.book;
+        document.getElementById("footAboutTitle").textContent = t.footAboutTitle;
+        document.getElementById("footAboutLine1").textContent = t.footLine1;
+        document.getElementById("footAboutLine2").textContent = t.footLine2;
+        document.getElementById("boardTitle").textContent = t.boardTitle;
+        document.getElementById("clearBoardBtn").textContent = t.clearBoard;
+        document.getElementById("thLesson").textContent = t.thLesson;
+        document.getElementById("thMed").textContent = t.thMed;
+        document.getElementById("thScore").textContent = t.thScore;
+        document.getElementById("thAcc").textContent = t.thAcc;
+        renderClasses();
+        renderSubjects();
+        renderScoreboard();
+        syncExitReviewMedium();
+        if (tourLayer.classList.contains("active")) positionTourStep();
+      }
+
+      // Paste your Apps Script web app URL (ends with /exec) between the quotes
+      const UPLOAD_URL = "";
+      async function uploadToDrive(files, sender, say) {
+        const list = Array.from(files);
+        if (!UPLOAD_URL) return say("Upload is not set up yet. Please email the file to " + OWNER_EMAIL);
+        if (list.some(f => f.size > 30 * 1024 * 1024)) return say("Each file must be under 30 MB.");
+        try {
+          for (const f of list) {
+            say("Uploading " + f.name.replace(/</g, "&lt;") + " ...");
+            const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(",")[1]); r.onerror = rej; r.readAsDataURL(f); });
+            const out = await (await fetch(UPLOAD_URL, { method: "POST", body: JSON.stringify({ name: f.name, type: f.type, sender, data }) })).json();
+            if (!out.ok) throw new Error(out.error);
+          }
+          say("✅ Sent successfully. Thank you!");
+        } catch (e) { say("Could not upload: " + String(e.message || e).replace(/</g, "&lt;")); }
+      }
+
+      // ===== Question paper upload (Google Form) =====
+// File upload கேள்வி உள்ள Google Form-இன் link-ஐ கீழே உள்ள '' -க்குள் ஒட்டவும்.
+const UPLOAD_FORM_LINK = '';
+
+if (UPLOAD_FORM_LINK) {
+// The form takes the files, so the file pickers on this page are not needed
+const botPicker = document.getElementById("botFileInput").closest("label");
+botPicker.style.display = "none";
+document.getElementById("botFileSendBtn").textContent = "📤 Upload File";
+document.addEventListener("click", (e) => {
+if (!e.target.closest('[data-action="open-upload"], #botFileSendBtn')) return;
+e.preventDefault();
+e.stopImmediatePropagation();
+window.open(UPLOAD_FORM_LINK, "_blank", "noopener");
+}, true);
+}
+
+function sendMailToOwner(subject, bodyText, filesList) {
+        let fileDetails = "";
+        if (filesList && filesList.length) {
+          const names = Array.from(filesList).map(f => `${f.name} (${Math.round(f.size / 1024)} KB)`).join(", ");
+          fileDetails = `\n\nSelected File(s): ${names}\n(Please attach the selected file(s) in your mail app before sending.)`;
+        }
+        window.location.href = `mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText + fileDetails)}`;
+      }
+
+      const REVIEWS_KEY = "pv_site_reviews";
+      let selectedRating = 0;
+      const exitReviewModal = document.getElementById("exitReviewModal");
+      const EXIT_REVIEW_TEXT = {
+        en: {
+          title: "🙏 Thank you for visiting our Web Page!",
+          desc: "If you liked it, please leave a 5-Star Rating and Review (typing optional). Your review is saved right here on the website.",
+          starPrompt: "Select 1 to 5 stars",
+          rated: (n) => `You rated: ${n} / 5 ★`,
+          placeholder: "Optional: Type which feature you liked or any feedback...",
+          submitBtn: "Submit Review",
+          needStar: "Please select 1 to 5 stars!",
+          savedMsg: "Thank you! Your review has been saved.",
+          uploadTitle: "📤 Upload Files / Question Papers",
+          uploadDesc: "If you have any files or question papers, please use the <strong>📤 Upload File</strong> button at the top to upload them.",
+          stayBtn: "Stay on Page",
+          exitBtn: "Exit Website",
+          statsEmpty: "Be the first to rate this website!",
+          statsTpl: (total, good, avg) => `<strong>${total}</strong> Reviews &nbsp;|&nbsp; <strong style="color:#4ade80;">${good}</strong> Good Reviews (4–5★) &nbsp;|&nbsp; Avg: <strong style="color:var(--accent-1);">${avg} ★</strong>`
+        },
+        ta: {
+          title: "🙏 எங்கள் வலைப்பக்கத்திற்கு வருகை தந்தமைக்கு நன்றி!",
+          desc: "உங்களுக்கு பிடித்திருந்தால் 5-Star Rating மற்றும் Review கொடுங்கள் (typing optional). உங்கள் Review இங்கேயே வெப்சைட்டில் சேமிக்கப்படும்.",
+          starPrompt: "1 முதல் 5 ஸ்டார் வரை தேர்ந்தெடுக்கவும்",
+          rated: (n) => `நீங்கள் வழங்கியது: ${n} / 5 ★`,
+          placeholder: "Optional: எந்த feature பிடித்தது அல்லது ஏதாவது குறை இருந்தால் டைப் செய்யவும்...",
+          submitBtn: "Review சமர்ப்பி",
+          needStar: "1 முதல் 5 ஸ்டார் வரை தேர்ந்தெடுக்கவும்!",
+          savedMsg: "நன்றி! உங்கள் Review இங்கே சேமிக்கப்பட்டது.",
+          uploadTitle: "📤 Upload Files / வினாத்தாள்கள்",
+          uploadDesc: "நீங்கள் ஏதாவது ஃபைல்ஸ் அல்லது வினாத்தாள்கள் வைத்திருந்தால், மேலே உள்ள <strong>📤 Upload File</strong> பட்டன் மூலம் பதிவேற்றம் செய்யலாம்.",
+          stayBtn: "Stay / பக்கத்தில் இரு",
+          exitBtn: "Exit / வெளியேறு",
+          statsEmpty: "இந்த வெப்சைட்டிற்கு முதல் Review-ஐ நீங்களே கொடுங்கள்!",
+          statsTpl: (total, good, avg) => `மொத்த Reviews: <strong>${total}</strong> &nbsp;|&nbsp; நல்ல Reviews (4–5★): <strong style="color:#4ade80;">${good}</strong> &nbsp;|&nbsp; சராசரி: <strong style="color:var(--accent-1);">${avg} ★</strong>`
+        }
+      };
+
+      function getSiteReviews() {
+        try { return JSON.parse(localStorage.getItem(REVIEWS_KEY) || "[]"); } catch (_) { return []; }
+      }
+
+      function renderSiteReviewStats() {
+        const el = document.getElementById("siteReviewStats");
+        if (!el) return;
+        const t = EXIT_REVIEW_TEXT[medium] || EXIT_REVIEW_TEXT.en;
+        const list = getSiteReviews();
+        if (!list.length) {
+          el.innerHTML = t.statsEmpty;
+          return;
+        }
+        const total = list.length;
+        const good = list.filter(r => Number(r.rating) >= 4).length;
+        const avg = (list.reduce((s, r) => s + Number(r.rating || 0), 0) / total).toFixed(1);
+        el.innerHTML = t.statsTpl(total, good, avg);
+      }
+
+      function syncExitReviewMedium() {
+        const t = EXIT_REVIEW_TEXT[medium] || EXIT_REVIEW_TEXT.en;
+        document.getElementById("exitReviewTitle").textContent = t.title;
+        document.getElementById("exitReviewDesc").innerHTML = t.desc;
+        document.getElementById("starLabel").textContent = selectedRating ? t.rated(selectedRating) : t.starPrompt;
+        document.getElementById("reviewText").placeholder = t.placeholder;
+        document.getElementById("submitReviewBtn").textContent = t.submitBtn;
+        document.getElementById("exitUploadTitle").textContent = t.uploadTitle;
+        document.getElementById("exitUploadDesc").innerHTML = t.uploadDesc;
+        document.getElementById("exitStayBtn").textContent = t.stayBtn;
+        document.getElementById("exitLeaveBtn").textContent = t.exitBtn;
+        renderSiteReviewStats();
+      }
+
+      function openExitReviewModal() {
+        syncExitReviewMedium();
+        exitReviewModal.classList.add("open");
+        exitReviewModal.style.display = "flex";
+      }
+
+      document.querySelectorAll("#reviewStars .star-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedRating = Number(btn.dataset.star);
+          document.querySelectorAll("#reviewStars .star-btn").forEach(s => s.classList.toggle("lit", Number(s.dataset.star) <= selectedRating));
+          const t = EXIT_REVIEW_TEXT[medium] || EXIT_REVIEW_TEXT.en;
+          document.getElementById("starLabel").textContent = t.rated(selectedRating);
+        });
+      });
+
+      document.getElementById("submitReviewBtn").addEventListener("click", () => {
+        const t = EXIT_REVIEW_TEXT[medium] || EXIT_REVIEW_TEXT.en;
+        if (!selectedRating) {
+          document.getElementById("reviewStatusMsg").style.color = "#fb923c";
+          document.getElementById("reviewStatusMsg").textContent = t.needStar;
+          return;
+        }
+        const comment = document.getElementById("reviewText").value.trim();
+        const list = getSiteReviews();
+        list.unshift({ rating: selectedRating, comment, date: new Date().toISOString() });
+        try { localStorage.setItem(REVIEWS_KEY, JSON.stringify(list)); } catch (_) {}
+        document.getElementById("reviewStatusMsg").style.color = "#4ade80";
+        document.getElementById("reviewStatusMsg").textContent = t.savedMsg;
+        document.getElementById("reviewText").value = "";
+        renderSiteReviewStats();
+      });
+
+      document.getElementById("exitLeaveBtn").addEventListener("click", () => {
+        exitReviewModal.classList.remove("open");
+        exitReviewModal.style.display = "none";
+        exitPromptShown = true;
+        try {
+          history.go(-2);
+          setTimeout(() => { window.close(); }, 150);
+        } catch (_) {
+          window.history.back();
+        }
+      });
+
+      const uploadModal = document.getElementById("uploadModal");
+      document.getElementById("dashSendFileBtn").addEventListener("click", () => {
+        const files = document.getElementById("dashFileInput").files;
+        const sender = document.getElementById("dashSenderName").value.trim() || "User";
+        if (!files || !files.length) {
+          document.getElementById("dashFileStatus").style.color = "#fb923c";
+          document.getElementById("dashFileStatus").textContent = "File / Photo தேர்ந்தெடுக்கவும்.";
+          return;
+        }
+        uploadToDrive(files, sender, m => { document.getElementById("dashFileStatus").textContent = m; });
+      });
+
+      let exitPromptShown = false;
+      try {
+        history.pushState({ pvGuard: true }, "", location.href);
+        window.addEventListener("popstate", () => {
+          if (quizModal.classList.contains("open")) {
+            stopConfetti();
+            quizModal.classList.remove("open");
+            quizModal.style.display = "none";
+            history.pushState({ pvGuard: true }, "", location.href);
+            return;
+          }
+          if (!exitPromptShown) {
+            exitPromptShown = true;
+            openExitReviewModal();
+            history.pushState({ pvGuard: true }, "", location.href);
+          }
+        });
+      } catch (_) {}
+
+      const botWindow = document.getElementById("pvBotWindow");
+      const botMessages = document.getElementById("botMessages");
+      const botTextInput = document.getElementById("botTextInput");
+
+      const L = (en, ta) => medium === "ta" ? ta : en;
+      const MUTE_KEY = "pv_bot_muted";
+      let botMuted = false;
+      try { botMuted = sessionStorage.getItem(MUTE_KEY) === "1"; } catch (_) {}
+      const synth = window.speechSynthesis;
+      let botVoices = synth ? synth.getVoices() : [];
+      if (synth) synth.onvoiceschanged = () => { botVoices = synth.getVoices(); };
+
+      function botPickVoice(lang) {
+        const list = botVoices.filter(v => v.lang.toLowerCase().startsWith(lang));
+        const female = /female|pallavi|neerja|heera|veena|lekha|vani|samantha|zira|aria|jenny|sonia|swara|google (uk english female|us english|தமிழ்)/i;
+        return list.find(v => female.test(v.name) && /in$/i.test(v.lang)) || list.find(v => female.test(v.name)) || list.find(v => /in$/i.test(v.lang)) || list[0];
+      }
+
+      function botStopVoice() { if (synth) synth.cancel(); }
+
+      function botSpeak(el) {
+        if (botMuted || !synth || !botWindow.classList.contains("open")) return;
+        const copy = el.cloneNode(true);
+        copy.querySelectorAll("button, small").forEach(n => n.remove());
+        copy.querySelectorAll("br").forEach(n => n.replaceWith(". "));
+        const text = copy.textContent.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "").replace(/\s+/g, " ").trim();
+        if (!text) return;
+        const lang = /[\u0B80-\u0BFF]/.test(text) ? "ta" : "en";
+        const voice = botPickVoice(lang);
+        // short pieces: some browsers cut off long speech
+        (text.match(/[^.!?]{1,160}(?:[.!?]+|\s|$)|\S+/g) || [text]).forEach(part => {
+          const u = new SpeechSynthesisUtterance(part);
+          u.lang = lang === "ta" ? "ta-IN" : "en-IN";
+          if (voice) u.voice = voice;
+          u.rate = 0.95;
+          u.pitch = 1.1;
+          synth.speak(u);
+        });
+      }
+
+      function botMuteLabel() {
+        const b = document.getElementById("botMuteBtn");
+        b.textContent = botMuted ? "🔇" : "🔊";
+        b.title = botMuted ? L("Turn voice on", "குரலை இயக்கு") : L("Mute voice", "குரலை நிறுத்து");
+        b.setAttribute("aria-label", b.title);
+      }
+      document.getElementById("botMuteBtn").addEventListener("click", () => {
+        botMuted = !botMuted;
+        try { sessionStorage.setItem(MUTE_KEY, botMuted ? "1" : "0"); } catch (_) {}
+        if (botMuted) botStopVoice();
+        botMuteLabel();
+      });
+      botMuteLabel();
+
+      const botGreeting = () => L("Hello! I am <strong>PV Bot</strong> 🤖. Type or tap the mic and ask for <em>12th</em>, a lesson name or a question.", "வணக்கம்! நான் <strong>PV Bot</strong> 🤖. <em>12th</em>, பாடத்தின் பெயர் அல்லது கேள்வியை டைப் செய்யுங்கள், அல்லது மைக்கில் பேசுங்கள்.");
+
+      function addBotMsg(html, sender = "bot") {
+        const div = document.createElement("div");
+        div.className = `bot-msg ${sender}`;
+        div.innerHTML = html;
+        botMessages.appendChild(div);
+        botMessages.scrollTop = botMessages.scrollHeight;
+        if (sender === "bot") botSpeak(div);
+      }
+
+      addBotMsg(botGreeting());
+
+      document.getElementById("pvBotToggle").addEventListener("click", () => { if (botWindow.classList.toggle("open")) botSpeak(botMessages.lastElementChild); else botStopVoice(); });
+      document.getElementById("pvBotClose").addEventListener("click", () => { botWindow.classList.remove("open"); botStopVoice(); });
+
+      document.getElementById("botFileInput").addEventListener("change", (e) => {
+        const lbl = document.getElementById("botFileLabel");
+        if (e.target.files && e.target.files.length) {
+          lbl.style.display = "block";
+          lbl.textContent = `Selected: ${Array.from(e.target.files).map(f => f.name).join(", ")}`;
+        }
+      });
+
+      document.getElementById("botFileSendBtn").addEventListener("click", () => {
+        const files = document.getElementById("botFileInput").files;
+        if (!files || !files.length) {
+          addBotMsg(L("⚠️ First tap <strong>Choose File</strong> and select a file.", "⚠️ முதலில் <strong>Choose File</strong> கிளிக் செய்து கோப்பைத் தேர்ந்தெடுக்கவும்."));
+          return;
+        }
+        uploadToDrive(files, "PV Bot user", m => addBotMsg(L(m, m.replace("Uploading", "பதிவேற்றுகிறது:").replace("✅ Sent successfully. Thank you!", "✅ அனுப்பப்பட்டது. நன்றி!").replace("Could not upload:", "பதிவேற்ற முடியவில்லை:").replace("Each file must be under 30 MB.", "ஒவ்வொரு கோப்பும் 30 MB-க்குள் இருக்க வேண்டும்."))));
+      });
+
+      function botWords(t) { return String(t || "").toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean); }
+
+      const BOT_SUBJECTS = [
+        [/computer\s*app\w*|\bca\b|கணினிப்? ?பயன்பாடு\S*/, ["Computer Applications"]],
+        [/computer\s*sci\w*|\bcs\b|கணினி ?அறிவியல்/, ["Computer Science"]],
+        [/business\s*math\w*|வணிகக் ?கணிதம்/, ["Business Maths"]],
+        [/account\w*|கணக்குப் ?பதிவியல்/, ["Accountancy"]],
+        [/commerce|வணிகவியல்/, ["Commerce"]],
+        [/economics|பொருளாதாரம்|பொருளியல்/, ["Economics"]],
+        [/bio[\s-]*botany|பயோ[\s-]*பாட்டனி/, ["Bio-Botany"]],
+        [/bio[\s-]*zoology|பயோ[\s-]*சுவாலஜி/, ["Bio-Zoology"]],
+        [/botany|தாவரவியல்/, ["Botany", "Bio-Botany"]],
+        [/zoology|விலங்கியல்/, ["Zoology", "Bio-Zoology"]],
+        [/biology|உயிரியல்/, ["Bio-Botany", "Bio-Zoology"]],
+        [/chemistry|வேதியியல்/, ["Chemistry"]],
+        [/statistics|புள்ளியியல்/, ["Statistics"]],
+        [/physics|இயற்பியல்/, ["Physics"]],
+        [/history|வரலாறு/, ["History"]],
+        [/math\w*|கணிதம்|கணக்கு/, ["Mathematics"]],
+        [/\bevs\b|environmental(\s*science)?|சூழ்நிலையியல்/, ["Environmental Science"]],
+        [/science|அறிவியல்/, ["Science"]],
+        [/english|ஆங்கிலம்/, ["English"]],
+        [/tamil|தமிழ்/, ["Tamil"]]
+      ];
+      const BOT_TA_EN = { "சூழ்நிலையியல்":"Environmental Science","புள்ளியியல்":"Statistics","தமிழ்":"Tamil","ஆங்கிலம்":"English","கணிதம்":"Mathematics","அறிவியல்":"Science","கணக்குப்பதிவியல்":"Accountancy","தாவரவியல்":"Bio-Botany","விலங்கியல்":"Bio-Zoology","தூய தாவரவியல்":"Botany","தூய விலங்கியல்":"Zoology","வணிகக் கணிதம்":"Business Maths","வேதியியல்":"Chemistry","வணிகவியல்":"Commerce","கணினிப் பயன்பாடுகள்":"Computer Applications","கணினி அறிவியல்":"Computer Science","பொருளாதாரம்":"Economics","வரலாறு":"History","இயற்பியல்":"Physics" };
+      const BOT_STOP = new Set("a an the of in on to and or for is are was what which who how where why define i me my we you please pls can want need show give open start take tell about quiz test lesson lessons chapter unit subject subjects std standard class th medium book back one word words question questions answer all la ku venum vennum pannu pannunga kudu iruka irukka என்ன எது யார் பற்றி பாடம் பாடங்கள் வகுப்பு வினா விடை வேணும் வேண்டும் காட்டு காட்டுங்க தொடங்கு குவிஸ் கேள்வி எனக்கு இருக்கா என்றால்".split(" "));
+
+      function botCatalog(med) {
+        const seen = new Set(), out = [];
+        Object.entries(SUBJECT_CHAPTERS).sort(([a]) => a.startsWith(med + "|") ? -1 : 1).forEach(([key, list]) => {
+          const [m, cls, name] = key.split("|");
+          if (cls !== "1st" && cls !== "10th" && cls !== "12th") return;
+          const sub = BOT_TA_EN[name] || name;
+          const id = cls + "|" + sub;
+          if (seen.has(id)) return;
+          const lang = sub === "Tamil" ? "ta" : sub === "English" ? "en" : m;
+          const rows = (list || []).map(ch => {
+            const bank = ch.bookBack && ch.bookBack.length ? ch.bookBack : (ch.inside || []);
+            const vol = ch.vol ? `Vol ${ch.vol} • ` : cls === "1st" ? `Term ${ch.term} • ` : "";
+            return { cls, sub, ch, bank, lang, title: ch[lang] || ch.en || ch.ta || "", label: `${cls} ${sub} • ${vol}${ch.num}. ${ch[lang] || ch.en || ch.ta}` };
+          }).filter(r => r.bank.length);
+          if (rows.length) { seen.add(id); out.push(...rows); }
+        });
+        return out;
+      }
+
+      function botButtons(heading, items) {
+        addBotMsg(`<div class="bot-quiz-card"><b>${heading}</b></div>`);
+        const box = botMessages.lastElementChild.firstElementChild;
+        items.forEach(([text, run]) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "glass-btn primary-btn";
+          b.style.cssText = "width:100%;margin-top:6px;text-align:left;";
+          b.textContent = text;
+          b.onclick = e => { e.stopPropagation(); botStopVoice(); run(); };
+          box.appendChild(b);
+        });
+        botMessages.scrollTop = botMessages.lastElementChild.offsetTop;
+      }
+
+      const botLessons = (heading, rows) => botButtons(heading, rows.map(r => [`🚀 ${r.label}`, () => runGlassQuiz(r.bank, r.label, r.lang)]));
+
+      function botClassMenu(cls, rows) {
+        const subs = [...new Set(rows.map(r => r.sub))].sort();
+        botButtons(L(`${cls}: ${subs.length} subjects. Tap one:`, `${cls}: ${subs.length} பாடங்கள். ஒன்றைத் தொடுங்கள்:`), subs.map(s => {
+          const list = rows.filter(r => r.sub === s);
+          return [`📘 ${s} (${list.length})`, () => botLessons(L(`${cls} ${s}: tap a lesson to start the quiz.`, `${cls} ${s}: Quiz தொடங்க பாடத்தைத் தொடுங்கள்.`), list)];
+        }));
+      }
+
+      function botHelp(q) {
+        const has = r => r.test(q);
+        const how = has(/how|where|எப்படி|எங்க|eppadi|epdi|enga/);
+        if (has(/^\s*(hi+|hello|hey|vanakkam|வணக்கம்)[\s!.]*$/)) return L("Hello! Type <b>12th</b>, <b>10th Science</b> or a lesson name.", "வணக்கம்! <b>12th</b>, <b>10th Science</b> அல்லது பாடத்தின் பெயரை டைப் செய்யுங்கள்.");
+        if (has(/owner|who (made|created|built)|who are you|your name|about (you|this (site|website))|உன்ன?ைப் பற்றி|உன் ?ஓனர்|உரிமையாளர்|யார் (உருவாக்|செய்த)|நீ யார்|un owner|nee yaar/))
+          return L("I am <b>PV Bot</b> 🤖. The owner of <b>PV Smart Prep</b> is <b>PV</b> (EDITOR PV YouTube Channel).<br>Contact: pramodvinay2010@gmail.com<br><a href=\"https://youtube.com/@editorpv2k\" target=\"_blank\" rel=\"noopener\">EDITOR PV</a>", "நான் <b>PV Bot</b> 🤖. இந்த <b>PV Smart Prep</b> தளத்தின் உரிமையாளர் <b>PV</b> (EDITOR PV YouTube Channel).<br>தொடர்புக்கு: pramodvinay2010@gmail.com<br><a href=\"https://youtube.com/@editorpv2k\" target=\"_blank\" rel=\"noopener\">EDITOR PV</a>");
+        if (has(/upload|அப்லோட்|அனுப்ப|பதிவேற்ற|anuppu/) || (how && has(/send|question paper|வினாத்தாள்/)))
+          return L("<b>To send a question paper or photo:</b><br>1. Tap <b>📤 Upload File</b>.<br>2. Type your name.<br>3. Choose a PDF or photo.<br>4. Tap <b>Upload</b>.", "<b>Question paper / photo அனுப்ப:</b><br>1. <b>📤 Upload File</b> பட்டனைத் தொடுங்கள்.<br>2. உங்கள் பெயரை டைப் செய்யுங்கள்.<br>3. PDF அல்லது Photo-வைத் தேர்ந்தெடுங்கள்.<br>4. <b>Upload</b> தொடுங்கள்.");
+        if (has(/report|wrong|mistake|தவறு|தப்பு|புகார்/))
+          return L("<b>To report a wrong question:</b><br>1. Tap <b>🚩 Report this question</b> below it.<br>2. Choose the correct answer.<br>3. Tap <b>Send report</b>.", "<b>தவறான வினாவைப் புகாரளிக்க:</b><br>1. வினாவின் கீழே <b>🚩 Report this question</b> தொடுங்கள்.<br>2. சரியான விடையைத் தேர்ந்தெடுங்கள்.<br>3. <b>Send report</b> தொடுங்கள்.");
+        if ((how || has(/click|கிளிக்/)) && has(/volume|\bvol\b|வால்யூம்|தொகுதி/))
+          return L("<b>To open Volume 1 / 2 (12th Maths, Chemistry, Physics):</b><br>1. Choose your medium.<br>2. Tap <b>12th</b>.<br>3. Tap the subject.<br>4. Tap <b>Book-Back</b>.<br>5. Tap <b>Volume 1</b> or <b>Volume 2</b>, then the lesson.", "<b>Volume 1 / 2 திறக்க (12th Maths, Chemistry, Physics):</b><br>1. Medium தேர்ந்தெடுங்கள்.<br>2. <b>12th</b> தொடுங்கள்.<br>3. பாடத்தைத் தொடுங்கள்.<br>4. <b>Book-Back</b> தொடுங்கள்.<br>5. <b>Volume 1</b> அல்லது <b>Volume 2</b> தொட்டு, lesson-ஐத் தேர்ந்தெடுங்கள்.");
+        if (how && has(/medium|மீடியம்/)) return L("Tap <b>English Medium</b> or <b>தமிழ் மீடியம்</b> at the top.", "மேலே உள்ள <b>English Medium</b> அல்லது <b>தமிழ் மீடியம்</b> பட்டனைத் தொடுங்கள். அல்லது என்னிடம் <b>12th physics tamil medium</b> என்று கேளுங்கள்.");
+        if (how && has(/quiz|வினா|குவிஸ்|website|site|use/))
+          return L("<b>To open a quiz:</b><br>1. Choose your medium.<br>2. Tap your class.<br>3. Tap the subject.<br>4. Choose Book-Back and tap a lesson.", "<b>Quiz திறக்க:</b><br>1. Medium தேர்ந்தெடுங்கள்.<br>2. வகுப்பைத் தொடுங்கள்.<br>3. பாடத்தைத் தொடுங்கள்.<br>4. Book-Back தேர்ந்தெடுத்து lesson-ஐத் தொடுங்கள்.");
+        return "";
+      }
+
+      function botNear(a, b) {
+        if (a === b || (a.length > 3 && b.startsWith(a))) return true;
+        if (a.length < 5 || Math.abs(a.length - b.length) > 1) return false;
+        let i = 0; while (a[i] === b[i]) i++;
+        return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+      }
+
+      function botSearch(raw) {
+        let q = raw, med = medium;
+        q = q.replace(/(english|ஆங்கில)\s*(medium|மீடியம்|வழி)/g, () => { med = "en"; return " "; })
+             .replace(/(tamil|தமிழ்)\s*(medium|மீடியம்|வழி)/g, () => { med = "ta"; return " "; });
+        let vol = 0, num = 0, cls = "", term = 0;
+        q = q.replace(/(?:term|பருவம்)\s*([123])|([123])\s*(?:st|nd|rd)?\s*term/, (_, a, b) => { term = +(a || b); return " "; })
+             .replace(/(?<![\p{N}])1\s*-?\s*(st|std|standard|ஆம்)(?![\p{L}])|first\s*(std|standard)|ஒன்றாம்/u, () => { cls = "1st"; return " "; });
+        q = q.replace(/(?:volume|vol|வால்யூம்|தொகுதி)\s*([12])/, (_, n) => { vol = +n; return " "; })
+             .replace(/(?:lesson|chapter|unit|பாடம்)\s*(\d{1,2})/, (_, n) => { num = +n; return " "; })
+             .replace(/(?<![\p{N}])(10|12)\s*-?\s*(th|std|standard|ஆம்|த்|வது)?(?![\p{L}\p{N}])|twelfth|டுவெல்த்|tenth|டென்த்/u, (m, n) => { cls = (n === "10" || /tenth|டென்த்/.test(m)) ? "10th" : "12th"; return " "; });
+        let subs = null;
+        const found = BOT_SUBJECTS.find(([re]) => re.test(q));
+        const all = botCatalog(med);
+        const scope = r => (!cls || r.cls === cls) && (!vol || Number(r.ch.vol) === vol) && (!num || r.ch.num === num) && (!term || r.ch.term === term);
+        const keys = botWords(found ? q.replace(found[0], " ") : q).filter(w => w.length > 1 && !BOT_STOP.has(w));
+        if (found) subs = found[1];
+        const rows = all.filter(r => scope(r) && (!subs || subs.includes(r.sub)));
+
+        if (keys.length) {
+          // 1) lesson name (checked in both mediums' titles)
+          const hits = (subs ? rows : all.filter(scope)).filter(r => {
+            const title = botWords(`${r.ch.en || ""} ${r.ch.ta || ""}`);
+            return keys.every(k => title.some(t => botNear(k, t)));
+          });
+          if (hits.length) { botLessons(hits.length === 1 ? L("Here it is. Start the quiz.", "இதோ, Quiz தொடங்கலாம்.") : L(`${hits.length} lessons found.`, `${hits.length} பாடங்கள் கிடைத்தன.`), hits.slice(0, 12)); return true; }
+          // 2) a book-back question
+          let best = null;
+          rows.forEach(r => r.bank.forEach(item => {
+            const text = botWords(plainText((item.q && item.q[r.lang]) || ""));
+            const words = new Set(text.concat(botWords(plainText((item.correctText && item.correctText[r.lang]) || ""))));
+            const n = keys.filter(k => words.has(k)).length;
+            const score = n / keys.length + n / (text.length + 10);
+            if (n / keys.length >= 0.75 && (keys.length > 1 || keys[0].length > 3) && (!best || score > best.score)) best = { item, r, score };
+          }));
+          if (best) {
+            const { item, r } = best;
+            addBotMsg(`<small>${r.label}</small><br><b>${item.q[r.lang]}</b><br>✅ ${item.correctText[r.lang]}<br>${(item.explanation && item.explanation[r.lang]) || ""}`);
+            botLessons(L("Quiz for this lesson:", "இந்தப் பாடத்தின் Quiz:"), [r]);
+            return true;
+          }
+          return false;
+        }
+        if (!rows.length) return false;
+        if (subs || num || vol || term) { botLessons(L("Tap a lesson to start the quiz.", "Quiz தொடங்க பாடத்தைத் தொடுங்கள்."), rows); return true; }
+        if (cls) { botClassMenu(cls, rows); return true; }
+        return false;
+      }
+
+      function handleBotQuery(rawQuery) {
+        const text = rawQuery.trim();
+        if (!text) return;
+        botStopVoice();
+        const safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+        addBotMsg(safe, "user");
+        botTextInput.value = "";
+        const q = text.toLowerCase();
+        const help = botHelp(q);
+        if (help) return addBotMsg(help);
+        if (botSearch(q)) return;
+        addBotMsg(L("I could not find this in my 10th / 12th Book-Back questions. Try <b>12th</b>, a lesson name or key words from the question.", "இது என் 10th / 12th Book-Back வினாக்களில் கிடைக்கவில்லை. <b>12th</b>, பாடத்தின் பெயர் அல்லது வினாவின் முக்கியச் சொற்களை முயற்சி செய்யுங்கள்."));
+      }
+
+const botMicBtn = document.getElementById("botMicBtn");
+      let botRec = null;
+      botMicBtn.addEventListener("click", () => {
+        if (botRec) return botRec.stop();
+        const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!Rec) return addBotMsg(L("This browser has no mic typing. Please use Chrome, or type.", "இந்த browser-ல் மைக் வேலை செய்யாது. Chrome பயன்படுத்துங்கள் அல்லது டைப் செய்யுங்கள்."));
+        botStopVoice();
+        const rec = new Rec();
+        rec.lang = L("en-IN", "ta-IN");
+        rec.onresult = ev => handleBotQuery(ev.results[0][0].transcript);
+        rec.onerror = () => addBotMsg(L("I could not hear you. Allow the mic and try again.", "கேட்கவில்லை. மைக் அனுமதி கொடுத்து மீண்டும் முயற்சிக்கவும்."));
+        rec.onend = () => { botRec = null; botMicBtn.textContent = "🎤"; };
+        try { rec.start(); botRec = rec; botMicBtn.textContent = "🔴"; } catch (_) {}
+      });
+      document.addEventListener("click", e => {
+        if (!e.target.closest(".med-btn")) return;
+        setTimeout(() => { botStopVoice(); botMuteLabel(); addBotMsg(botGreeting()); }, 0);
+      });
+
+      document.getElementById("botSendBtn").addEventListener("click", () => handleBotQuery(botTextInput.value));
+      botTextInput.addEventListener("keydown", (e) => { if (e.key === "Enter") handleBotQuery(botTextInput.value); });
+
+      document.addEventListener("click", (e) => {
+        const medBtn = e.target.closest(".med-btn");
+        if (medBtn) {
+          medium = medBtn.dataset.medium;
+          mediumChosen = true;
+          activeSubject = ""; drawer.classList.remove("open"); lessonPanel.classList.remove("open");
+          syncUI();
+          if (!(tourLayer.classList.contains("active") && tourIndex === 0)) {
+            mediumSwitch.style.display = "none";
+          }
+          return;
+        }
+
+        const clsBtn = e.target.closest("[data-class]");
+        if (clsBtn) {
+          activeClass = clsBtn.dataset.class; activeSubject = ""; drawer.classList.remove("open"); lessonPanel.classList.remove("open"); syncUI();
+          if (subjectsSection) subjectsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+
+        const card = e.target.closest(".card[data-subject]");
+        if (card) { openSubjectDrawer(decodeURIComponent(card.dataset.subject)); drawer.scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
+
+        const volBtn = e.target.closest("[data-vol]");
+        if (volBtn) { showVolume(Number(volBtn.dataset.vol)); return; }
+
+        const bioBtn = e.target.closest("[data-bio]");
+        if (bioBtn) {
+          openSubjectDrawer(bioBtn.dataset.bio);
+          document.querySelectorAll("[data-quiz]").forEach(b => b.classList.toggle("active", b.dataset.quiz === "bookBack"));
+          renderLessonList("bookBack", activeTerm || 1);
+          lessonPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          return;
+        }
+
+        const quizBtn = e.target.closest("[data-quiz]");
+        if (quizBtn) mathVol = 0;
+        if (quizBtn) {
+          document.querySelectorAll("[data-quiz]").forEach(b => b.classList.remove("active"));
+          quizBtn.classList.add("active");
+          renderLessonList(quizBtn.dataset.quiz, activeTerm || 1);
+          lessonPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          return;
+        }
+
+        const termBtn = e.target.closest(".term-btn[data-term]");
+        if (termBtn) { renderLessonList("inside", Number(termBtn.dataset.term)); return; }
+
+        const lessonBtn = e.target.closest(".lesson-btn[data-ch-num]");
+        if (lessonBtn) {
+          const chNum = Number(lessonBtn.dataset.chNum);
+          const chTerm = Number(lessonBtn.dataset.chTerm || 1);
+          activeTerm = chTerm;
+          const chapters = getChaptersFor(medium, activeClass, activeSubject) || [];
+          const ch = chapters.find(c => c.num === chNum && (c.term || 1) === chTerm);
+          const contentLang = getContentLangForSubject(activeSubject);
+          const label = ch ? `${activeClass} ${activeSubject} • ${ch.vol ? `${medium === "ta" ? "தொகுதி" : "Volume"} ${ch.vol}` : activeClass === "12th" ? `${medium === "ta" ? "பாடம்" : "Lesson"} ${ch.num}` : `Term ${chTerm}`}: ${ch[contentLang]}` : `${activeClass} ${activeSubject}`;
+          runGlassQuiz(ch ? ch[activeCategory] : null, label, contentLang);
+          return;
+        }
+
+        const actionEl = e.target.closest("[data-action]");
+        if (actionEl) {
+          const act = actionEl.dataset.action;
+          const total = UI_TEXT[medium].tour.length;
+          if (act === "open-tour") startTour();
+          if (act === "skip-tour") { if (tourIndex === 0 && !mediumChosen) return; if (mediumChosen) mediumSwitch.style.display = "none"; stopTour(mediumChosen); }
+          if (act === "next-tour") {
+            if (tourIndex === 0 && !mediumChosen) return;
+            if (tourIndex === 0 && mediumChosen) mediumSwitch.style.display = "none";
+            if (tourIndex < total - 1) { tourIndex++; positionTourStep(); } else stopTour(true);
+          }
+          if (act === "prev-tour") { if (tourIndex > 0) { tourIndex--; positionTourStep(); } }
+          if (act === "close-drawer") { activeSubject = ""; drawer.classList.remove("open"); lessonPanel.classList.remove("open"); }
+          if (act === "clear-board") { localStorage.removeItem(BOARD_KEY); localStorage.removeItem(LAST_KEY); renderScoreboard(); }
+          if (act === "close-quiz") { stopConfetti(); quizModal.classList.remove("open"); quizModal.style.display = "none"; }
+          if (act === "open-upload") { uploadModal.classList.add("open"); uploadModal.style.display = "flex"; }
+          if (act === "close-upload") { uploadModal.classList.remove("open"); uploadModal.style.display = "none"; }
+          if (act === "close-exit-review") { exitReviewModal.classList.remove("open"); exitReviewModal.style.display = "none"; }
+          return;
+        }
+
+        if (e.target === quizModal) { stopConfetti(); quizModal.classList.remove("open"); quizModal.style.display = "none"; }
+        if (e.target === uploadModal) { uploadModal.classList.remove("open"); uploadModal.style.display = "none"; }
+        if (e.target === exitReviewModal) { exitReviewModal.classList.remove("open"); exitReviewModal.style.display = "none"; }
+      });
+
+      window.addEventListener("resize", () => { if (tourLayer.classList.contains("active")) paintSpotlightOnly(); });
+      window.addEventListener("scroll", () => { if (tourLayer.classList.contains("active")) paintSpotlightOnly(); }, { passive: true });
+      searchInput.addEventListener("input", renderSubjects);
+
+      const micBtn = document.getElementById("micBtn");
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const isFirefox = /firefox/i.test(navigator.userAgent);
+      const isLocalOrSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      micBtn.addEventListener("click", () => {
+        const t = UI_TEXT[medium];
+        if (!SpeechRec || isFirefox) { statusNote.textContent = t.firefoxMic; return; }
+        if (!isLocalOrSecure) statusNote.textContent = t.localMic;
+        try {
+          const rec = new SpeechRec();
+          rec.lang = medium === "ta" ? "ta-IN" : "en-IN";
+          rec.interimResults = true;
+          micBtn.classList.add("listening");
+          statusNote.textContent = medium === "ta" ? "கேட்கிறது (தமிழ்)..." : "Listening (English)...";
+          rec.onresult = (ev) => { searchInput.value = Array.from(ev.results).map(r => r[0].transcript).join(" "); renderSubjects(); };
+          rec.onerror = (ev) => { micBtn.classList.remove("listening"); statusNote.textContent = `Mic error: ${ev.error || "permission denied"}`; };
+          rec.onend = () => { micBtn.classList.remove("listening"); statusNote.textContent = ""; };
+          rec.start();
+        } catch (_) { micBtn.classList.remove("listening"); statusNote.textContent = "Mic could not start."; }
+      });
+
+      syncUI();
+      setTimeout(startTour, 650);
+    })();
+  </script>
+</body>
+</html>
